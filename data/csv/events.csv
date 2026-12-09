@@ -1,0 +1,6 @@
+id,type,title,detail,target,value
+runway_kalamata,RUNWAY_DAMAGE,Aftershock damages Kalamata runway,Usable runway at Kalamata falls to 1250 m.,LGKL,1250
+italy_airspace,AIRSPACE_CLOSED,Italian overflight clearance suspended,Aircraft not based in Italy must route around Italian territory.,IT,0
+ionian_storm,STORM,Storm cell over the Ionian Sea,No flight within 230 km of the storm centre.,STORM-IONIAN,0
+atlas02_down,AIRCRAFT_DOWN,ATLAS-02 unserviceable,Engine fault: ATLAS-02 cannot start any new sortie.,ATLAS-02,0
+crete_medical,DEMAND_SURGE,Medical surge at Heraklion,Heraklion hospitals request 20 t more medical supplies.,LGIR,20

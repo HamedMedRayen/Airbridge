@@ -1,0 +1,4 @@
+code,name,cruise_kmh,max_payload_t,min_runway_m,fuel_burn_tph,load_min,offload_min,pr_payload_t,pr_range_km
+A400M,Airbus A400M Atlas,750,37,1500,4.5,90,60,0;20;30;37,8900;6300;4450;3300
+C130J,Lockheed C-130J-30 Hercules,640,19,1200,2.6,60,45,0;16;19,6800;3890;3000
+C295,Airbus C295,450,9,900,0.9,45,30,0;3;6;9,5750;5000;3700;1500

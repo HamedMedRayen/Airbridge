@@ -1,0 +1,31 @@
+code,name,cleared
+UA,Ukraine,False
+TR,Turkey,False
+TN,Tunisia,False
+CH,Switzerland,False
+ES,Spain,False
+SK,Slovakia,False
+SI,Slovenia,False
+RS,Serbia,False
+SM,San Marino,False
+RO,Romania,False
+ME,Montenegro,False
+MD,Moldova,False
+MT,Malta,True
+MK,North Macedonia,False
+LI,Liechtenstein,False
+LY,Libya,False
+XK,Kosovo,False
+IT,Italy,True
+HU,Hungary,False
+GR,Greece,True
+DE,Germany,False
+FR,France,True
+CZ,Czechia,False
+HR,Croatia,False
+BG,Bulgaria,False
+BA,Bosnia and Herz.,False
+AT,Austria,False
+AD,Andorra,False
+DZ,Algeria,False
+AL,Albania,False

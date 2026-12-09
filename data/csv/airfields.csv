@@ -1,0 +1,13 @@
+id,icao,name,country,lat,lon,runway_m,surface,role,parking,fuel,severity
+LFMI,LFMI,Istres-Le Tubé Air Base,FR,43.5227,4.9238,3750,ASP,depot,6,True,0
+LIBR,LIBR,Brindisi Airport,IT,40.6576,17.947,3048,ASP,depot,4,True,0
+LGEL,LGEL,Elefsis Air Base,GR,38.0638,23.556,2739,ASP,depot,3,True,0
+LICZ,LICZ,Sigonella Navy Air Base,IT,37.4017,14.9224,2462,ASP,support,3,True,0
+LMML,LMML,Malta International Airport,MT,35.8459,14.4915,3350,ASP,support,2,True,0
+LGAV,LGAV,Athens Eleftherios Venizelos International Airport,GR,37.9364,23.9445,4000,ASP,support,3,True,0
+LGSA,LGSA,Chania International Airport,GR,35.5312,24.1507,3347,ASP,support,2,True,0
+LGKL,LGKL,Kalamata Airport,GR,37.0683,22.0255,3000,ASP,relief,2,False,1.5
+LGIR,LGIR,Heraklion International Nikos Kazantzakis Airport,GR,35.3397,25.1803,2714,ASP,relief,3,False,1.0
+LGST,LGST,Sitia Airport,GR,35.2161,26.1013,2074,ASP,relief,1,False,1.1
+LGKC,LGKC,Kithira Airport,GR,36.274,23.0167,1461,ASP,relief,1,False,1.3
+LGML,LGML,Milos Airport,GR,36.6969,24.4769,1075,ASP,relief,1,False,1.2

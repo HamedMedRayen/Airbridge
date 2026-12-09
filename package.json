@@ -1,0 +1,11 @@
+{
+  "name": "airbridge",
+  "private": true,
+  "scripts": {
+    "setup": "node scripts/run.mjs setup",
+    "seed": "node scripts/run.mjs seed",
+    "dev": "node scripts/run.mjs dev",
+    "start": "node scripts/run.mjs start",
+    "test": "node scripts/run.mjs test"
+  }
+}
