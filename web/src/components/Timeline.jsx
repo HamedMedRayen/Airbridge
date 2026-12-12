@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { TAIL_COLORS, CARGO_NAMES, fieldNames, clock, clockLong, fmt } from "../api.js";
+import InfoTip from "./InfoTip.jsx";
 
 const HOURS = 48;
 
@@ -46,7 +47,7 @@ export default function Timeline({ plan, scenario, nowHours, hasEvents }) {
         );
       })}
       <div className="tl-foot">
-        <span><i className="key-duty" />Crew duty hours ({duty} h/day)</span>
+        <span><i className="key-duty" />Crew duty hours ({duty} h/day) <InfoTip term="duty" label="crew duty hours" /></span>
         {hasEvents && <span><i className="key-now" />Problem starts ({clockLong(nowHours)})</span>}
         {hasEvents && <span><i className="key-flown" />Already flown (kept as is)</span>}
       </div>

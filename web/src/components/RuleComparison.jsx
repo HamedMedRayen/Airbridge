@@ -1,4 +1,5 @@
 import { fmt } from "../api.js";
+import InfoTip from "./InfoTip.jsx";
 
 const ROWS = [
   { key: "delivered_t", label: "Aid delivered (48 h)", unit: "t" },
@@ -40,7 +41,7 @@ export default function RuleComparison({ plan, versus }) {
             const better = row.neutral || Math.abs(d) < 1e-6 ? "same" : (row.lowerIsBetter ? d < 0 : d > 0) ? "up" : "down";
             return (
               <tr key={row.key}>
-                <td>{row.label}</td>
+                <td>{row.label}{row.key === "score" && <> <InfoTip term="priority" label="priority score" /></>}</td>
                 <td><strong>{fmt(a[row.key], row.digits || 0)}</strong> {row.unit}</td>
                 <td>{fmt(b[row.key], row.digits || 0)} {row.unit}</td>
                 <td className={`delta ${better}`}>{Math.abs(d) < 1e-6 ? "same" : `${d > 0 ? "+" : "−"}${fmt(Math.abs(d), row.digits || 0)} ${row.unit}`}</td>

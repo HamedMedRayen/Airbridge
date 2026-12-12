@@ -1,11 +1,6 @@
 import { CARGO_NAMES, fieldNames, riskLabel, fmt } from "../api.js";
-
-function Delta({ now, base, unit = "t", digits = 0, invert = false }) {
-  const d = now - base;
-  if (Math.abs(d) < 0.05) return <span className="delta same">same as normal day</span>;
-  const good = invert ? d < 0 : d > 0;
-  return <span className={`delta ${good ? "up" : "down"}`}>{d > 0 ? "+" : "−"}{fmt(Math.abs(d), digits)} {unit} vs normal day</span>;
-}
+import Delta from "./Delta.jsx";
+import InfoTip from "./InfoTip.jsx";
 
 export default function Kpis({ plan, baseline, scenario }) {
   const m = plan.metrics, b = baseline.metrics;
@@ -24,7 +19,7 @@ export default function Kpis({ plan, baseline, scenario }) {
       <dl className="kpi-grid">
         <div><dt>Medical aid</dt><dd>{fmt(m.medical_t)} / {fmt(m.medical_needed_t)} t</dd>{!isBase && <Delta now={m.medical_t} base={b.medical_t} />}</div>
         <div><dt>Delivered on Day 1</dt><dd>{fmt(m.delivered_day1_t)} t</dd>{!isBase && <Delta now={m.delivered_day1_t} base={b.delivered_day1_t} />}</div>
-        <div><dt>Round-trip flights</dt><dd>{m.sorties}</dd>{!isBase && <Delta now={m.sorties} base={b.sorties} unit="" />}</div>
+        <div><dt>Round-trip flights <InfoTip term="sortie" label="a round-trip flight (sortie)" /></dt><dd>{m.sorties}</dd>{!isBase && <Delta now={m.sorties} base={b.sorties} unit="" />}</div>
         <div><dt>Flown in rough weather</dt><dd>{fmt(m.risky_km)} km</dd>{!isBase && <Delta now={m.risky_km} base={b.risky_km} unit="km" invert />}</div>
         <div><dt>Worst weather</dt><dd>{riskLabel(m.max_risk)}</dd><span className="delta same">score {m.max_risk.toFixed(2)} of 1.00</span></div>
         <div><dt>Fuel per tonne</dt><dd>{fmt(m.fuel_t / Math.max(m.delivered_t, 1), 2)} t</dd>
@@ -53,7 +48,7 @@ export default function Kpis({ plan, baseline, scenario }) {
           );
         })}
       </div>
-      <p className="solver-note">Plan quality: {plan.solver.status === "optimal" ? "best possible solution found" : `within ${plan.solver.gap_pct}% of theoretical best`} ({plan.solver.seconds} s)</p>
+      <p className="solver-note">Plan quality <InfoTip term="quality" label="plan quality" />: {plan.solver.status === "optimal" ? "best possible solution found" : `within ${plan.solver.gap_pct}% of theoretical best`} ({plan.solver.seconds} s)</p>
     </div>
   );
 }
