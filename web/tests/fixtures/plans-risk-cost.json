@@ -1,0 +1,1 @@
+[{"risk":"off","label":"Ignore weather risk","delivered_t":492,"medical_t":88,"risky_km":16575,"risky_sorties":21,"max_risk":0.83},{"risk":"balanced","label":"Balanced","delivered_t":428,"medical_t":78,"risky_km":264,"risky_sorties":5,"max_risk":0.62},{"risk":"cautious","label":"Cautious","delivered_t":370,"medical_t":66,"risky_km":0,"risky_sorties":0,"max_risk":0.35}]
