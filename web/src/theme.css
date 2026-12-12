@@ -1,0 +1,63 @@
+/* AirBridge theme: every colour of the dashboard is defined here.
+   Contrast (WCAG 2.1, measured):
+     --paper on --surface ......... 14.3:1    --haze on --surface ...... 10.4:1
+     --text-faint on --surface ..... 6.3:1   (--mist is 4.4:1: lines/decoration only, not text)
+     --cream on --brown-700 ....... 11.0:1    active nav tab, primary buttons
+     --taupe on --night ............ 7.5:1    section eyebrows
+     --cream on --brick ............ 6.1:1    alert badges (brick never used as text colour: 2.3:1)
+     --cream on --brown-500 ........ 4.4:1    large text / borders only
+     --good / --bad / --sand on --surface  7.1 / 6.6 / 11.4:1 */
+:root {
+  /* base: navy / slate, unchanged from the original palette */
+  --night: #0f1d28;
+  --surface: #132331;
+  --surface-2: #172a3a;
+  --ridge: #24394a;
+  --line: #2e4556;
+  --mist: #6e8a9c;
+  --haze: #c4d3dc;
+  --paper: #eef3f6;
+  --text-faint: #8ea6b6;
+  --sand: #e9d9a6;
+  --good: #5cc08a;
+  --bad: #f08a7a;
+
+  /* series colours (mirror TAIL_COLORS in api.js) */
+  --tail-atlas01: #338ced;
+  --tail-atlas02: #e76624;
+  --tail-casa01: #00a888;
+  --tail-herc01: #9887ef;
+
+  /* warm brown accent */
+  --brown-900: #2b1c1b;
+  --brown-700: #3d2a27;
+  --brown-500: #7a6758;
+  --taupe: #b8a995;
+  --cream: #f1e7d8;
+  --brick: #9a2f2c;
+
+  /* glass (top bar, hero tiles, IRIS panel only) */
+  --glass-bg: rgba(19, 35, 49, 0.55);
+  --glass-bg-strong: rgba(15, 29, 40, 0.82);
+  --glass-border: rgba(241, 231, 216, 0.16);
+  --glass-blur: blur(16px) saturate(140%);
+
+  /* hero gradient (navy to brown) */
+  --hero-shade: linear-gradient(105deg, rgba(15, 29, 40, 0.94) 0%, rgba(15, 29, 40, 0.72) 45%, rgba(43, 28, 27, 0.78) 100%);
+  --hero-abstract:
+    radial-gradient(ellipse 70% 90% at 85% 10%, rgba(122, 103, 88, 0.55), transparent 60%),
+    radial-gradient(ellipse 60% 80% at 10% 100%, rgba(51, 140, 237, 0.16), transparent 60%),
+    linear-gradient(160deg, #16293a 0%, #1d2b38 45%, #3d2a27 100%);
+
+  /* shape */
+  --radius-card: 18px;
+  --radius-inner: 12px;
+  --radius-small: 8px;
+  --radius-pill: 999px;
+  --shadow-soft: 0 1px 2px rgba(4, 10, 15, 0.25), 0 12px 32px rgba(4, 10, 15, 0.22);
+  --shadow-float: 0 18px 48px rgba(4, 10, 15, 0.45);
+
+  --topbar-h: 64px;
+  --font: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  color-scheme: dark;
+}
