@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { ArrowUpIcon, HelpIcon, IrisIcon, PlaneIcon } from "./icons.jsx";
+import { ArrowUpIcon, HelpIcon, IrisIcon } from "./icons.jsx";
+import logoMark from "../assets/logo-mark.png";
+import logoWordmark from "../assets/logo-wordmark.png";
 
 export const SECTIONS = [
   { id: "planner", label: "Planner" },
@@ -38,8 +40,8 @@ export default function TopBar({ ready, onHelp, onIris }) {
   const go = (id) => (e) => { e.preventDefault(); scrollToSection(id); };
   return (
     <header className="topbar">
-      <a className="logo-pill" href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
-        <PlaneIcon width={18} height={18} /><span>AirBridge</span>
+      <a className="logo-pill" href="#top" aria-label="AirBridge, back to top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
+        <img src={logoMark} alt="" className="logo-mark" width="63" height="30" /><img src={logoWordmark} alt="AirBridge" className="logo-word" width="93" height="20" />
       </a>
       <nav className="nav-pills" aria-label="Sections">
         {SECTIONS.map((s) => (
