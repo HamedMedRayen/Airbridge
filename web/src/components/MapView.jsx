@@ -60,7 +60,7 @@ export default function MapView({ map, scenario, plan, events, labRoute, weather
   const routes = {};
   for (const s of plan?.sorties || []) {
     const k = `${s.tail}-${s.dest}`;
-    routes[k] ??= { tail: s.tail, dest: s.dest, coords: s.out_path, back: s.back_path, tonnes: 0, sorties: 0, refuel: s.refuel_at };
+    routes[k] ??= { tail: s.tail, dest: s.dest, coords: s.out_path, tonnes: 0, sorties: 0, refuel: s.refuel_at };
     routes[k].tonnes += s.tonnes; routes[k].sorties += 1;
   }
   const line = (coords) => path({ type: "LineString", coordinates: coords });
@@ -177,7 +177,8 @@ export default function MapView({ map, scenario, plan, events, labRoute, weather
   );
 }
 
-// Each aircraft flies its route out and back, forever, all at the same speed, with a fading trail behind it.
+// Each aircraft flies its drawn route out and back along the same line, forever, all at the same speed, with a fading
+// trail. (The real return leg can differ, e.g. via a refuelling stop; it isn't drawn, so the plane doesn't fly it.)
 function Flights({ routes, line }) {
   const ref = useRef(null);
   const [lens, setLens] = useState(null);
@@ -188,7 +189,7 @@ function Flights({ routes, line }) {
   return (
     <g ref={ref} className="flights" aria-hidden="true">
       {routes.map((r, i) => {
-        const d = line([...r.coords, ...(r.back || [...r.coords].reverse()).slice(1)]);
+        const d = line([...r.coords, ...[...r.coords].reverse().slice(1)]);
         const id = `fr-${r.tail}-${r.dest}`;
         const dur = `${px(lens?.[i] ?? 900)}s`, begin = `${-(i * 2.3)}s`;
         return (
