@@ -1,8 +1,12 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { geoMercator, geoPath, geoGraticule10 } from "d3-geo";
 import { TAIL_COLORS, CARGO_NAMES, cityName, fieldNames, riskLabel, fmt } from "../api.js";
+import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion.js";
 
-const W = 880, H = 560;
+const DEFAULT_SIZE = { w: 880, h: 560 };
+const NO_INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
+const PLANE = "M11 0 7.5 -1.2H2.5L-2 -8.5h-2.75l2 7.3h-4.25L-9 -4h-1.7l1 4-1 4H-9l2-2.8h4.25l-2 7.3H-2L2.5 1.2h5z";
+const px = (len) => Math.max(7, len / 70); // seconds per loop for a route this many px long: same speed for every aircraft
 const FRAME = { type: "Feature", geometry: { type: "Polygon", coordinates: [[[3.5, 34.4], [3.5, 45], [28.5, 45], [28.5, 34.4], [3.5, 34.4]]] } };
 // label placement for crowded airfields: [dx, dy, anchor]
 const LABEL = { LGKC: [-1, 16, "end"], LGML: [1, -8, "start"], LGIR: [0, 1, "middle"], LGSA: [-1, 4, "end"], LGST: [1, 4, "start"],
@@ -17,10 +21,30 @@ function circle(lon, lat, km) {
   return { type: "Feature", geometry: { type: "Polygon", coordinates: [pts.reverse()] } };
 }
 
-export default function MapView({ map, scenario, plan, events, labRoute, weather }) {
+// The mission map fills its container. `insets` (px) keep the area of operations clear of panels floating over the map,
+// while sea and land run on underneath them. Effects, like the hero's: routes draw themselves in after each replan,
+// every aircraft flies its route out and back with a trail, relief airfields still short of aid pulse, a radar sweep
+// turns over the relief area and a soft light follows the cursor. Reduced motion: all of it holds still.
+export default function MapView({ map, scenario, plan, events, labRoute, weather, insets = NO_INSETS }) {
   const [hover, setHover] = useState(null);
   const [showRisk, setShowRisk] = useState(true);
-  const projection = useMemo(() => geoMercator().fitExtent([[10, 10], [W - 10, H - 10]], FRAME), []);
+  const reduced = usePrefersReducedMotion();
+  const box = useRef(null);
+  const [size, setSize] = useState(DEFAULT_SIZE);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([e]) => {
+      const { width, height } = e.contentRect;
+      if (width > 50 && height > 50) setSize({ w: Math.round(width), h: Math.round(height) });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const { w: W, h: H } = size;
+  const { top, right, bottom, left } = insets;
+  const projection = useMemo(() => geoMercator().fitExtent([[left + 16, top + 16], [W - right - 16, H - bottom - 16]], FRAME),
+    [W, H, top, right, bottom, left]);
   const path = useMemo(() => geoPath(projection), [projection]);
   const active = new Set(events);
   const closedCountry = scenario.events.find((e) => e.id === "italy_airspace" && active.has(e.id))?.target;
@@ -36,7 +60,7 @@ export default function MapView({ map, scenario, plan, events, labRoute, weather
   const routes = {};
   for (const s of plan?.sorties || []) {
     const k = `${s.tail}-${s.dest}`;
-    routes[k] ??= { tail: s.tail, dest: s.dest, coords: s.out_path, tonnes: 0, sorties: 0, refuel: s.refuel_at };
+    routes[k] ??= { tail: s.tail, dest: s.dest, coords: s.out_path, back: s.back_path, tonnes: 0, sorties: 0, refuel: s.refuel_at };
     routes[k].tonnes += s.tonnes; routes[k].sorties += 1;
   }
   const line = (coords) => path({ type: "LineString", coordinates: coords });
@@ -44,8 +68,12 @@ export default function MapView({ map, scenario, plan, events, labRoute, weather
   const names = useMemo(() => fieldNames(scenario), [scenario]);
 
   return (
-    <figure className="map">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Map of airfields and planned routes">
+    <figure className={`map ${reduced ? "still" : ""}`}>
+      <div className="map-canvas" ref={box} onPointerMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`); e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+      }}>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Map of airfields and planned routes" preserveAspectRatio="xMidYMid slice">
         <defs>
           <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <rect width="8" height="8" fill="#e9d9a6" fillOpacity=".08" /><line x1="0" y1="0" x2="0" y2="8" stroke="#e9d9a6" strokeWidth="2" strokeOpacity=".7" />
@@ -78,11 +106,15 @@ export default function MapView({ map, scenario, plan, events, labRoute, weather
             </g>
           )}
           {closedCountry && (() => { const [x, y] = projection([11.5, 43.3]); return <text x={x} y={y} textAnchor="middle" className="hazard-label">Italian airspace closed</text>; })()}
-          {Object.values(routes).map((r) => (
-            <path key={`${r.tail}-${r.dest}`} d={line(r.coords)} className="route"
-              stroke={TAIL_COLORS[r.tail]} strokeWidth={1.5 + Math.sqrt(r.tonnes) / 3}
-              onMouseEnter={() => setHover({ kind: "route", ...r })} onMouseLeave={() => setHover(null)} />
-          ))}
+          <g key={plan?.id} className="routes">
+            {Object.values(routes).map((r, i) => (
+              <path key={`${r.tail}-${r.dest}`} d={line(r.coords)} className="route" pathLength="1"
+                style={{ animationDelay: `${i * 90}ms` }}
+                stroke={TAIL_COLORS[r.tail]} strokeWidth={1.5 + Math.sqrt(r.tonnes) / 3}
+                onMouseEnter={() => setHover({ kind: "route", ...r })} onMouseLeave={() => setHover(null)} />
+            ))}
+          </g>
+          {!reduced && <Flights key={`f-${plan?.id}-${W}x${H}`} routes={Object.values(routes)} line={line} />}
           {labRoute && <path d={line(labRoute)} className="lab-route" />}
           {fields.map((a) => {
             const [x, y] = projection([a.lon, a.lat]);
@@ -95,6 +127,7 @@ export default function MapView({ map, scenario, plan, events, labRoute, weather
                 <circle r={r + 8} className="hit" />
                 {isRelief ? (
                   <>
+                    {!reduced && <circle r={r} className={`pulse ${(got[a.id] || 0) < (needs[a.id] || 0) ? "short" : "met"}`} />}
                     <circle r={r} className="need" />
                     <circle r={r * Math.sqrt(Math.min(1, (got[a.id] || 0) / (needs[a.id] || 1)))} className="met" />
                   </>
@@ -108,8 +141,11 @@ export default function MapView({ map, scenario, plan, events, labRoute, weather
           })}
         </g>
       </svg>
+      {(() => { const [cx, cy] = projection([23.6, 36.6]); // the relief area: south Peloponnese to Crete
+        return <div className="map-sweep" aria-hidden="true" style={{ "--cx": `${(100 * cx) / W}%`, "--cy": `${(100 * cy) / H}%` }} />; })()}
+      <div className="map-light" aria-hidden="true" />
       {hover && (
-        <div className="tooltip" role="status">
+        <div className="tooltip" role="status" style={{ left: left + 16, top: top + 16 }}>
           {hover.kind === "field" ? (
             <>
               <strong>{hover.a.name} ({hover.a.icao})</strong>
@@ -128,6 +164,7 @@ export default function MapView({ map, scenario, plan, events, labRoute, weather
           )}
         </div>
       )}
+      </div>
       <figcaption className="legend">
         {Object.entries(TAIL_COLORS).map(([t, c]) => <span key={t}><i style={{ background: c }} />{t}</span>)}
         <span><i className="key-need" />Aid needed (filled = delivered)</span>
@@ -137,6 +174,36 @@ export default function MapView({ map, scenario, plan, events, labRoute, weather
         <label className="risk-toggle"><input type="checkbox" checked={showRisk} onChange={(e) => setShowRisk(e.target.checked)} /> Show weather overlay</label>
       </figcaption>
     </figure>
+  );
+}
+
+// Each aircraft flies its route out and back, forever, all at the same speed, with a fading trail behind it.
+function Flights({ routes, line }) {
+  const ref = useRef(null);
+  const [lens, setLens] = useState(null);
+  useEffect(() => { // real path lengths, so every aircraft flies at the same speed
+    const paths = ref.current?.querySelectorAll(".flight-route");
+    if (paths?.length && paths[0].getTotalLength) setLens([...paths].map((p) => p.getTotalLength()));
+  }, [routes]);
+  return (
+    <g ref={ref} className="flights" aria-hidden="true">
+      {routes.map((r, i) => {
+        const d = line([...r.coords, ...(r.back || [...r.coords].reverse()).slice(1)]);
+        const id = `fr-${r.tail}-${r.dest}`;
+        const dur = `${px(lens?.[i] ?? 900)}s`, begin = `${-(i * 2.3)}s`;
+        return (
+          <g key={id} style={{ "--c": TAIL_COLORS[r.tail] }}>
+            <path id={id} d={d} className="flight-route" />
+            <path d={d} pathLength="1" className="flight-trail" strokeDasharray="0.06 2">
+              <animate attributeName="stroke-dashoffset" from="0.06" to="-0.94" dur={dur} begin={begin} repeatCount="indefinite" />
+            </path>
+            <path d={PLANE} className="flight-plane">
+              <animateMotion dur={dur} begin={begin} repeatCount="indefinite" rotate="auto"><mpath href={`#${id}`} /></animateMotion>
+            </path>
+          </g>
+        );
+      })}
+    </g>
   );
 }
 
