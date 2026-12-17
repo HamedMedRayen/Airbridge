@@ -76,7 +76,7 @@ export default function MapView({ map, scenario, plan, events, labRoute, weather
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Map of airfields and planned routes" preserveAspectRatio="xMidYMid slice">
         <defs>
           <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="8" height="8" fill="#e9d9a6" fillOpacity=".08" /><line x1="0" y1="0" x2="0" y2="8" stroke="#e9d9a6" strokeWidth="2" strokeOpacity=".7" />
+            <rect width="8" height="8" className="hatch-bg" /><line x1="0" y1="0" x2="0" y2="8" className="hatch-line" />
           </pattern>
           <filter id="cloud" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="7" /></filter>
           <clipPath id="frame"><rect width={W} height={H} rx="6" /></clipPath>
@@ -95,7 +95,7 @@ export default function MapView({ map, scenario, plan, events, labRoute, weather
                 const h = weather.cell_deg / 2;
                 return <path key={`${c.lat}_${c.lon}`} d={path({ type: "Feature", geometry: { type: "Polygon",
                   coordinates: [[[c.lon - h, c.lat - h], [c.lon - h, c.lat + h], [c.lon + h, c.lat + h], [c.lon + h, c.lat - h], [c.lon - h, c.lat - h]]] } })}
-                  fill="#eef3f6" fillOpacity={0.62 * c.risk} />;
+                  fillOpacity={0.62 * c.risk} />;
               })}
             </g>
           )}

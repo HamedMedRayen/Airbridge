@@ -1,14 +1,19 @@
-/* AirBridge theme: every colour of the dashboard is defined here.
-   Contrast (WCAG 2.1, measured):
+/* AirBridge theme: every colour of the dashboard is defined here, in two modes.
+   Dark (default) contrast (WCAG 2.1, measured):
      --paper on --surface ......... 14.3:1    --haze on --surface ...... 10.4:1
      --text-faint on --surface ..... 6.3:1   (--mist is 4.4:1: lines/decoration only, not text)
      --cream on --brown-700 ....... 11.0:1    active nav tab, primary buttons
      --taupe on --night ............ 7.5:1    section eyebrows
      --cream on --brick ............ 6.1:1    alert badges (brick never used as text colour: 2.3:1)
      --cream on --brown-500 ........ 4.4:1    large text / borders only
-     --good / --bad / --sand on --surface  7.1 / 6.6 / 11.4:1 */
-:root {
-  /* base: navy / slate, unchanged from the original palette */
+     --good / --bad / --sand on --surface  7.1 / 6.6 / 11.4:1
+   Light ([data-theme="light"] on <html>) uses the blue/slate palette:
+     #b5bdc9 #75a4c1 #527291 #528cb1 #284f79 #233b5f #edeae4 #176a96 #4f4e64 #b79e95 #122247 #28354b
+     --paper #122247 on --surface .. 15.0:1   --haze #4f4e64 on --surface .. 7.9:1
+     --text-faint #527291 .......... 5.0:1    --sand #176a96 (accent text) .. 5.6:1
+     --taupe #284f79 (eyebrows) .... 8.3:1    --cream on --brown-700 #233b5f  9.5:1
+   The hero (video) and the graph canvas stay dark in both modes: they re-declare the dark colours. */
+:root, [data-theme="light"] .hero, [data-theme="light"] .bloom-stage {
   --night: #0f1d28;
   --surface: #132331;
   --surface-2: #172a3a;
@@ -21,12 +26,7 @@
   --sand: #e9d9a6;
   --good: #5cc08a;
   --bad: #f08a7a;
-
-  /* series colours (mirror TAIL_COLORS in api.js) */
-  --tail-atlas01: #338ced;
-  --tail-atlas02: #e76624;
-  --tail-casa01: #00a888;
-  --tail-herc01: #9887ef;
+  --cyan: #4cc9f0;
 
   /* warm brown accent */
   --brown-900: #2b1c1b;
@@ -35,14 +35,105 @@
   --taupe: #b8a995;
   --cream: #f1e7d8;
   --brick: #9a2f2c;
+  --primary-hover: #4a3430;
+  --strong-text: #f1e7d8;          /* emphasised text on the page: cream in dark, navy in light */
+  --map-risk: #eef3f6;             /* weather overlay: pale cloud on the dark sea */
 
-  /* glass (top bar, hero tiles, IRIS panel only) */
+  /* the same colours as r, g, b, for rgba(var(--x-rgb), alpha) */
+  --night-rgb: 15, 29, 40;
+  --surface-rgb: 19, 35, 49;
+  --surface2-rgb: 23, 42, 58;
+  --paper-rgb: 238, 243, 246;
+  --cream-rgb: 241, 231, 216;
+  --sand-rgb: 233, 217, 166;
+  --mist-rgb: 110, 138, 156;
+  --cyan-rgb: 76, 201, 240;
+  --shadow-rgb: 4, 10, 15;
+
+  /* glass (top bar, hero tiles, IRIS panel) */
   --glass-bg: rgba(19, 35, 49, 0.55);
   --glass-bg-strong: rgba(15, 29, 40, 0.82);
   --glass-border: rgba(241, 231, 216, 0.16);
+
+  /* the mission map */
+  --map-sea: #102331;
+  --map-land: #22384a;
+  --map-land-cleared: #2a4458;
+  --map-coast: #3b5567;
+  --map-grid: #6e8a9c;
+  --map-vignette: inset 0 0 120px rgba(4, 10, 15, 0.7);
+  --fx-blend: screen;              /* radar sweep and cursor light: add light on a dark map */
+  --glow-rgb: 241, 231, 216;
+
+  --shadow-soft: 0 1px 2px rgba(4, 10, 15, 0.25), 0 12px 32px rgba(4, 10, 15, 0.22);
+  --shadow-float: 0 18px 48px rgba(4, 10, 15, 0.45);
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --night: #edeae4;
+  --surface: #f7f5f1;
+  --surface-2: #e8e5df;
+  --ridge: #d6dae1;
+  --line: #c9cfd8;
+  --mist: #75a4c1;
+  --haze: #4f4e64;
+  --paper: #122247;
+  --text-faint: #527291;
+  --sand: #176a96;
+  --good: #2c7a55;
+  --bad: #b0443a;
+  --cyan: #176a96;
+
+  /* the warm accent becomes the palette's navy family */
+  --brown-900: #122247;
+  --brown-700: #233b5f;
+  --brown-500: #527291;
+  --taupe: #284f79;
+  --cream: #edeae4;
+  --brick: #9a2f2c;
+  --primary-hover: #284f79;
+  --strong-text: #122247;
+  --map-risk: #4f4e64;             /* slate storm cloud on the light sea */
+
+  --night-rgb: 237, 234, 228;
+  --surface-rgb: 247, 245, 241;
+  --surface2-rgb: 232, 229, 223;
+  --paper-rgb: 18, 34, 71;
+  --cream-rgb: 237, 234, 228;
+  --sand-rgb: 23, 106, 150;
+  --mist-rgb: 82, 114, 145;
+  --cyan-rgb: 23, 106, 150;
+  --shadow-rgb: 18, 34, 71;
+
+  --glass-bg: rgba(247, 245, 241, 0.72);
+  --glass-bg-strong: rgba(247, 245, 241, 0.92);
+  --glass-border: rgba(18, 34, 71, 0.12);
+
+  --map-sea: #bfcad6;
+  --map-land: #f3f1ec;
+  --map-land-cleared: #e7e2d8;
+  --map-coast: #75a4c1;
+  --map-grid: #527291;
+  --map-vignette: inset 0 0 120px rgba(18, 34, 71, 0.12);
+  --fx-blend: multiply;            /* on a light map the sweep and light tint instead */
+  --glow-rgb: 82, 140, 177;
+
+  --shadow-soft: 0 1px 2px rgba(18, 34, 71, 0.08), 0 12px 32px rgba(18, 34, 71, 0.08);
+  --shadow-float: 0 18px 48px rgba(18, 34, 71, 0.18);
+  color-scheme: light;
+}
+
+:root {
+  /* series colours (mirror TAIL_COLORS in api.js), readable on both maps */
+  --tail-atlas01: #338ced;
+  --tail-atlas02: #e76624;
+  --tail-casa01: #00a888;
+  --tail-herc01: #9887ef;
+
   --glass-blur: blur(16px) saturate(140%);
 
-  /* hero gradient (navy to brown) */
+  /* hero gradient (navy to brown), used when there is no video */
   --hero-shade: linear-gradient(105deg, rgba(15, 29, 40, 0.94) 0%, rgba(15, 29, 40, 0.72) 45%, rgba(43, 28, 27, 0.78) 100%);
   --hero-abstract:
     radial-gradient(ellipse 70% 90% at 85% 10%, rgba(122, 103, 88, 0.55), transparent 60%),
@@ -54,10 +145,8 @@
   --radius-inner: 12px;
   --radius-small: 8px;
   --radius-pill: 999px;
-  --shadow-soft: 0 1px 2px rgba(4, 10, 15, 0.25), 0 12px 32px rgba(4, 10, 15, 0.22);
-  --shadow-float: 0 18px 48px rgba(4, 10, 15, 0.45);
 
   --topbar-h: 64px;
   --font: "Archivo Variable", "Archivo", system-ui, sans-serif;
-  color-scheme: dark;
 }
+[data-theme="light"] .hero, [data-theme="light"] .bloom-stage { color-scheme: dark; color: var(--paper); }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowUpIcon, HelpIcon, IrisIcon } from "./icons.jsx";
+import { ArrowUpIcon, HelpIcon, IrisIcon, MoonIcon, SunIcon } from "./icons.jsx";
 import logoMark from "../assets/logo-mark.png";
 import logoWordmark from "../assets/logo-wordmark.png";
 
@@ -35,7 +35,20 @@ export function useView() {
   return view;
 }
 
+// Light or dark. index.html applies the saved choice (or the system's) before the first paint; this keeps it in step.
+const THEME_KEY = "airbridge-theme";
+function useTheme() {
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme === "light" ? "light" : "dark");
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem(THEME_KEY, theme); } catch { /* private mode: the choice just isn't remembered */ }
+  }, [theme]);
+  return [theme, () => setTheme((t) => (t === "light" ? "dark" : "light"))];
+}
+
 export default function TopBar({ view, onHelp, onIris }) {
+  const [theme, toggleTheme] = useTheme();
+  const next = theme === "light" ? "dark" : "light";
   return (
     <header className="topbar">
       <a className="logo-pill" href="#overview" aria-label="AirBridge, mission overview">
@@ -48,6 +61,9 @@ export default function TopBar({ view, onHelp, onIris }) {
       </nav>
       <div className="topbar-actions">
         <button type="button" className="howto-btn" onClick={onHelp}><HelpIcon width={18} height={18} /><span>How to use</span></button>
+        <button type="button" className="icon-btn" onClick={toggleTheme} aria-label={`Switch to ${next} mode`} title={`Switch to ${next} mode`}>
+          {theme === "light" ? <MoonIcon /> : <SunIcon />}
+        </button>
         <button type="button" className="icon-btn" onClick={onIris} aria-label="Ask IRIS, the plan explainer" title="Ask IRIS"><IrisIcon /></button>
         <button type="button" className="icon-btn" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Back to top" title="Back to top"><ArrowUpIcon /></button>
       </div>
