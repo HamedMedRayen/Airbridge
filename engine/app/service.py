@@ -45,6 +45,16 @@ class Service:
                     weather_fields={a: dict(risk=round(self.weather.field(a)["risk"], 2), cause=self.weather.field(a)["cause"])
                                     for a in world.airfields})
 
+    @staticmethod
+    def _flown(world, sorties, effective_now):
+        """Sorties of the normal-day plan that had already started when the disruption hit: they are kept as flown.
+        The country filters still apply to them: a flight from or to a country outside the filter is not part of
+        this plan, whenever it took off."""
+        def in_filter(s):
+            return ((not world.depart_country or world.airfields[s["base"]]["country"] == world.depart_country) and
+                    (not world.arrive_country or world.airfields[s["dest"]]["country"] == world.arrive_country))
+        return [s for s in sorties if s["start_h"] < effective_now and in_filter(s)]
+
     def plan(self, events=(), now_hours=0.0, risk="off", depart_country="", arrive_country=""):
         world = self.world(events, risk, depart_country, arrive_country)  # validates the inputs before any solve
         base = self.baseline(risk)
@@ -52,7 +62,7 @@ class Service:
             return dict(plan=base, baseline=base)
         # sorties that began before the events are kept as flown
         effective_now = now_hours if events else 0.0
-        frozen = [s for s in base["sorties"] if s["start_h"] < effective_now] if events else []
+        frozen = self._flown(world, base["sorties"], effective_now) if events else []
         start = dispatcher.solve(world, frozen, effective_now)["sorties"]
         result = planner.solve(world, config.SOLVER_SECONDS, frozen=frozen, now_hours=effective_now, hint=start)
         return dict(plan=self.store.save_plan(self._package(world, result, effective_now)), baseline=base)
@@ -92,7 +102,7 @@ class Service:
         if not events and not world.depart_country and not world.arrive_country:
             return self._rule_baseline[risk]
         effective_now = now_hours if events else 0.0
-        frozen = [s for s in self.baseline(risk)["sorties"] if s["start_h"] < effective_now] if events else []
+        frozen = self._flown(world, self.baseline(risk)["sorties"], effective_now) if events else []
         return self._package(world, dispatcher.solve(world, frozen, effective_now), effective_now, dispatcher.METHOD)
 
     def versus_rule(self, plan):

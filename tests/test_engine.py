@@ -147,3 +147,15 @@ def test_country_filters_limit_bases_and_destinations(service):
     empty_plan = service.plan([], 0, "off", depart_country="FR", arrive_country="IT")["plan"]
     assert empty_plan["sorties"] == []
     assert empty_plan["metrics"]["needed_t"] == 0
+
+
+def test_country_filters_also_apply_to_flights_already_flown(service):
+    # with a disruption, flights that started before it are kept; the filters must still hold for them
+    plan = service.plan(["ionian_storm"], 6, "off", depart_country="FR")["plan"]
+    assert any(s.get("frozen") for s in plan["sorties"])
+    assert all(s["base"] == "LFMI" for s in plan["sorties"])
+    gr = service.plan(["ionian_storm"], 6, "off", arrive_country="GR")["plan"]
+    fields = {a["id"]: a for a in service.graph["airfields"]}
+    assert all(fields[s["dest"]]["country"] == "GR" for s in gr["sorties"])
+    rule = service.rule_plan(["ionian_storm"], 6, "off", depart_country="FR")
+    assert all(s["base"] == "LFMI" for s in rule["sorties"])
