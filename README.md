@@ -22,7 +22,6 @@ npm run dev       # starts everything, then open http://localhost:5173
 `npm test` checks that plans respect every constraint.
 
 Your Neo4j and Groq keys are already in `.env`. That file is git-ignored; never commit it.
-If Neo4j is unreachable, the engine uses `data/graph.json` and the dashboard says so.
 
 ## Architecture
 
@@ -133,7 +132,7 @@ Configured in `.env` (see `.env.example`, `engine/app/config.py`, and `server/sr
 
 | Variable | Default | Used by | Description |
 |---|---|---|---|
-| `NEO4J_URI` | `""` | Engine | Neo4j Aura/Bolt URI; falls back to `data/graph.json` when empty or unreachable |
+| `NEO4J_URI` | `""` | Engine | Neo4j Aura/Bolt URI |
 | `NEO4J_USERNAME` | `"neo4j"` | Engine | Neo4j username |
 | `NEO4J_PASSWORD` | `""` | Engine | Neo4j password |
 | `NEO4J_DATABASE` | `"neo4j"` | Engine | Target Neo4j database name |
