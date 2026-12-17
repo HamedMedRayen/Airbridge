@@ -3,8 +3,8 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import dotenv from "dotenv";
 import express from "express";
-import { PERSONAS } from "./personas.js";
-import { buildFacts } from "./facts.js";
+import { COMPARER, PERSONAS } from "./personas.js";
+import { buildComparison, buildFacts } from "./facts.js";
 import { brief } from "./analyst.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -48,6 +48,29 @@ app.post("/api/routes/compare", wrap(async (req, res) => res.json(await engine("
 
 app.get("/api/analysts", (_req, res) =>
   res.json(Object.values(PERSONAS).map(({ id, name, role, voice, backstory }) => ({ id, name, role, voice, backstory }))));
+
+// The comparison analyst on the Impact page: two plans side by side.
+app.get("/api/comparer", (_req, res) => {
+  const { id, name, role, voice, backstory } = COMPARER;
+  res.json({ id, name, role, voice, backstory });
+});
+async function comparison(a, b) {
+  if (!a?.plan_id || !b?.plan_id) throw Object.assign(new Error("two plans are needed"), { status: 400 });
+  const [scenario, pa, pb] = await Promise.all([engine("/scenario"), engine(`/plans/${a.plan_id}`), engine(`/plans/${b.plan_id}`)]);
+  return buildComparison(scenario, { label: a.label || "Scenario A", plan: pa.plan }, { label: b.label || "Scenario B", plan: pb.plan });
+}
+app.post("/api/comparer/facts", wrap(async (req, res) => res.json(await comparison(req.body.a, req.body.b))));
+app.post("/api/comparer/brief", wrap(async (req, res) => {
+  const facts = await comparison(req.body.a, req.body.b);
+  res.setHeader("content-type", "text/plain; charset=utf-8");
+  res.setHeader("cache-control", "no-cache");
+  try {
+    await brief(COMPARER, facts, req.body.question || "Compare these two scenarios for me.", (t) => res.write(t));
+  } catch (e) {
+    res.write(`\n[Analyst unavailable: ${e.message}]`);
+  }
+  res.end();
+}));
 
 app.post("/api/analysts/:id/brief", wrap(async (req, res) => {
   const { plan_id, question = "" } = req.body;

@@ -87,3 +87,53 @@ export function buildFacts(scenario, plan, baseline, versus = null) {
     weights: "priority score = cargo priority (medical 10, water 6, shelter 3) x airfield severity x tonnes; tonnes arriving on day 2 count 30% less",
   };
 }
+
+// Two plans side by side for the comparison analyst. Differences are B minus A, computed here so the model never subtracts.
+export function buildComparison(scenario, a, b) {
+  const field = Object.fromEntries(scenario.airfields.map((f) => [f.id, f]));
+  const cargo = Object.fromEntries(scenario.cargo.map((c) => [c.code, c.name]));
+  const events = Object.fromEntries(scenario.events.map((e) => [e.id, e.title]));
+  const mode = (id) => scenario.risk_modes?.find((r) => r.id === (id || "off"))?.label || id;
+  const side = ({ label, plan }) => {
+    const m = plan.metrics;
+    return {
+      label,
+      settings: {
+        problems: plan.events.length ? plan.events.map((id) => events[id] || id) : "none (normal day)",
+        problems_start: plan.events.length ? clock(plan.now_hours) : null,
+        weather_tolerance: mode(plan.risk),
+        departure_country: plan.depart_country || "all",
+        arrival_country: plan.arrive_country || "all",
+      },
+      delivered_t: m.delivered_t, needed_t: m.needed_t, coverage_pct: m.coverage_pct,
+      medical_t: m.medical_t, medical_needed_t: m.medical_needed_t, delivered_on_day1_t: m.delivered_day1_t,
+      sorties: m.sorties, flight_hours: m.flight_hours, fuel_t: m.fuel_t,
+      fuel_per_delivered_tonne: r1(m.fuel_t / Math.max(m.delivered_t, 1)),
+      km_in_risky_weather: m.risky_km, priority_score: m.score,
+    };
+  };
+  const A = side(a), B = side(b);
+  const diff = {};
+  for (const k of ["delivered_t", "coverage_pct", "medical_t", "delivered_on_day1_t", "sorties", "flight_hours", "fuel_t",
+    "fuel_per_delivered_tonne", "km_in_risky_weather", "priority_score"]) diff[k] = r1(B[k] - A[k]);
+  diff.priority_score_pct = r1((100 * (B.priority_score - A.priority_score)) / Math.max(A.priority_score, 1));
+
+  const needs = (plan) => Object.fromEntries(plan.metrics.by_need.map((n) => [`${n.airfield}|${n.cargo}`, n]));
+  const na = needs(a.plan), nb = needs(b.plan);
+  const changes = [...new Set([...Object.keys(na), ...Object.keys(nb)])].map((k) => {
+    const [af, c] = k.split("|");
+    const x = na[k] || { needed: nb[k].needed, delivered: 0, day1: 0 }, y = nb[k] || { needed: x.needed, delivered: 0, day1: 0 };
+    return { airfield: `${field[af]?.name || af} (${af})`, cargo: cargo[c] || c, needed_t: Math.max(x.needed, y.needed),
+      a_delivered_t: x.delivered, b_delivered_t: y.delivered, difference_t: y.delivered - x.delivered,
+      a_day1_t: x.day1, b_day1_t: y.day1 };
+  }).filter((r) => r.difference_t !== 0 || r.a_day1_t !== r.b_day1_t)
+    .sort((p, q) => Math.abs(q.difference_t) - Math.abs(p.difference_t));
+
+  return {
+    situation: "Earthquake in southern Greece. Relief cargo is flown from depots to damaged airfields over a 48-hour window.",
+    how_to_read: "Scenario A and scenario B are two separate plans computed by the optimizer. 'b_minus_a' is B minus A: positive means B has more.",
+    scenario_a: A, scenario_b: B, b_minus_a: diff,
+    where_the_difference_lands: changes.slice(0, 10),
+    weights: "priority score = cargo priority (medical 10, water 6, shelter 3) x airfield severity x tonnes; tonnes arriving on day 2 count 30% less",
+  };
+}

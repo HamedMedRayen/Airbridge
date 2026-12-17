@@ -8,9 +8,9 @@ function groq() {
   return client;
 }
 
-export function messages(personaId, facts, question) {
-  const persona = PERSONAS[personaId];
-  if (!persona) throw new Error(`unknown analyst: ${personaId}`);
+export function messages(personaOrId, facts, question) {
+  const persona = typeof personaOrId === "string" ? PERSONAS[personaOrId] : personaOrId;
+  if (!persona) throw new Error(`unknown analyst: ${personaOrId}`);
   const ask = question?.trim() || "Brief me on this plan.";
   return [
     { role: "system", content: systemPrompt(persona) },
@@ -19,6 +19,7 @@ export function messages(personaId, facts, question) {
 }
 
 // Streams the answer as plain text chunks through onText; returns the full answer.
+// personaId is a PERSONAS id or a persona object (the comparison analyst).
 export async function brief(personaId, facts, question, onText) {
   const stream = await groq().chat.completions.create({
     model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
