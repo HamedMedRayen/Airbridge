@@ -408,7 +408,7 @@ export default function GraphExplorer() {
               </div>
 
               <dl className="intel-props">
-                <div><dt>Data source</dt><dd>{data.source === "neo4j" ? "Neo4j Aura" : "Local fallback JSON"}</dd></div>
+                {data.source === "neo4j" && <div><dt>Data source</dt><dd>Neo4j Aura</dd></div>}
                 {Object.entries(focused.properties || {}).slice(0, 8).map(([k, v]) => (
                   <div key={k}><dt>{k}</dt><dd>{String(v)}</dd></div>
                 ))}

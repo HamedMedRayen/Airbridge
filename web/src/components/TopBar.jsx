@@ -3,50 +3,47 @@ import { ArrowUpIcon, HelpIcon, IrisIcon } from "./icons.jsx";
 import logoMark from "../assets/logo-mark.png";
 import logoWordmark from "../assets/logo-wordmark.png";
 
-export const SECTIONS = [
-  { id: "planner", label: "Planner" },
-  { id: "map", label: "Map" },
-  { id: "results", label: "Results" },
+// The app is a set of full-screen views, one at a time, instead of one long scrolling page.
+// Each view has a URL (#mission, #schedule…), so the back button, reloads and shared links work.
+export const VIEWS = [
+  { id: "overview", label: "Overview" },
+  { id: "mission", label: "Mission" },
   { id: "schedule", label: "Schedule" },
   { id: "impact", label: "Impact" },
   { id: "lab", label: "Lab" },
   { id: "advisors", label: "Advisors" },
   { id: "graph", label: "Graph" },
 ];
+const IDS = new Set(VIEWS.map((v) => v.id));
+const fromHash = () => {
+  const h = typeof location !== "undefined" ? location.hash.slice(1) : "";
+  return IDS.has(h) ? h : "overview";
+};
 
-export function scrollToSection(id) {
-  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+export function goTo(id) {
+  if (location.hash.slice(1) !== id) location.hash = id;
+  window.scrollTo({ top: 0 });
 }
 
-// Highlights the section that is currently in the middle band of the screen.
-function useActiveSection(ready) {
-  const [active, setActive] = useState("");
+export function useView() {
+  const [view, setView] = useState(fromHash);
   useEffect(() => {
-    if (!ready || typeof IntersectionObserver === "undefined") return;
-    const seen = new Map();
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) seen.set(e.target.id, e.isIntersecting);
-      const first = SECTIONS.find((s) => seen.get(s.id));
-      setActive(first ? first.id : "");
-    }, { rootMargin: "-35% 0px -55% 0px" });
-    SECTIONS.forEach((s) => { const el = document.getElementById(s.id); if (el) io.observe(el); });
-    return () => io.disconnect();
-  }, [ready]);
-  return active;
+    const on = () => { setView(fromHash()); window.scrollTo({ top: 0 }); };
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, []);
+  return view;
 }
 
-export default function TopBar({ ready, onHelp, onIris }) {
-  const active = useActiveSection(ready);
-  const go = (id) => (e) => { e.preventDefault(); scrollToSection(id); };
+export default function TopBar({ view, onHelp, onIris }) {
   return (
     <header className="topbar">
-      <a className="logo-pill" href="#top" aria-label="AirBridge, back to top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
+      <a className="logo-pill" href="#overview" aria-label="AirBridge, mission overview">
         <img src={logoMark} alt="" className="logo-mark" width="63" height="30" /><img src={logoWordmark} alt="AirBridge" className="logo-word" width="93" height="20" />
       </a>
       <nav className="nav-pills" aria-label="Sections">
-        {SECTIONS.map((s) => (
-          <a key={s.id} href={`#${s.id}`} onClick={go(s.id)} className={active === s.id ? "on" : ""}
-            aria-current={active === s.id ? "true" : undefined}>{s.label}</a>
+        {VIEWS.map((v) => (
+          <a key={v.id} href={`#${v.id}`} className={view === v.id ? "on" : ""} aria-current={view === v.id ? "page" : undefined}>{v.label}</a>
         ))}
       </nav>
       <div className="topbar-actions">

@@ -35,6 +35,12 @@ vi.mock("../src/api.js", async (importOriginal) => {
 
 import App from "../src/App.jsx";
 
+// The app shows one full-screen view at a time; this opens one the way the top bar does (by its URL hash).
+async function go(id) {
+  act(() => { window.location.hash = id; window.dispatchEvent(new HashChangeEvent("hashchange")); });
+  await waitFor(() => expect(document.getElementById(`view-${id}`).hidden).toBe(false));
+}
+
 async function renderApp() {
   const utils = render(<App />);
   await screen.findByText(/Aid delivered by airfield/);
@@ -43,7 +49,7 @@ async function renderApp() {
 }
 
 describe("AirBridge dashboard", () => {
-  beforeEach(() => { document.body.className = ""; });
+  beforeEach(() => { document.body.className = ""; window.history.replaceState(null, "", "/"); });
 
   it("keeps all 10 sections", async () => {
     await renderApp();
@@ -58,6 +64,7 @@ describe("AirBridge dashboard", () => {
 
   it("keeps every planner control", async () => {
     await renderApp();
+    await go("mission");
     const planner = within(document.getElementById("planner"));
     for (const t of ["Flight safety level", "Speed first", "Balanced", "Safety first", "Route country filter", "Departure country",
       "Arrival country", "What goes wrong?", "Normal day", "Runway hit", "Storm + airspace", "All problems"]) planner.getByText(t);
@@ -160,18 +167,33 @@ describe("AirBridge dashboard", () => {
 
   it("explains the jargon with (i) tips", async () => {
     await renderApp();
-    for (const name of ["What is priority score?", "What is plan quality?", "What is a round-trip flight (sortie)?", "What is crew duty hours?"]) {
+    for (const [view, name] of [["mission", "What is plan quality?"], ["mission", "What is a round-trip flight (sortie)?"],
+      ["schedule", "What is crew duty hours?"], ["lab", "What is priority score?"]]) {
+      await go(view);
       expect(screen.getAllByRole("button", { name }).length, name).toBeGreaterThan(0);
     }
   });
 
-  it("top bar links to every section", async () => {
+  it("top bar: one link per view, and each opens its view full screen", async () => {
     await renderApp();
+    expect(document.getElementById("view-overview").hidden).toBe(false);
     const nav = within(screen.getByRole("navigation", { name: "Sections" }));
-    for (const [label, id] of [["Planner", "planner"], ["Map", "map"], ["Results", "results"], ["Schedule", "schedule"], ["Impact", "impact"],
+    for (const [label, id] of [["Overview", "overview"], ["Mission", "mission"], ["Schedule", "schedule"], ["Impact", "impact"],
       ["Lab", "lab"], ["Advisors", "advisors"], ["Graph", "graph"]]) {
       expect(nav.getByText(label).getAttribute("href")).toBe(`#${id}`);
-      expect(document.getElementById(id)).not.toBeNull();
+      await go(id);
+      expect(nav.getByText(label).getAttribute("aria-current")).toBe("page");
+      expect([...document.querySelectorAll(".view")].filter((v) => !v.hidden).map((v) => v.id)).toEqual([`view-${id}`]);
     }
+  });
+
+  it("Start planning opens the mission view, with the map on stage and the panels on it", async () => {
+    await renderApp();
+    fireEvent.click(screen.getByText("Start planning"));
+    await waitFor(() => expect(document.getElementById("view-mission").hidden).toBe(false));
+    const stage = document.querySelector(".mission-stage");
+    for (const id of ["map", "planner", "results"]) expect(stage.querySelector(`#${id}`), id).not.toBeNull();
+    expect(stage.querySelectorAll(".flights .flight-plane").length).toBeGreaterThan(0);
+    expect(stage.querySelectorAll(".field .pulse").length).toBeGreaterThan(0);
   });
 });
