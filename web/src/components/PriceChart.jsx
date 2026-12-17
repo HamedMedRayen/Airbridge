@@ -1,24 +1,8 @@
 import { fmt } from "../api.js";
 
-export default function PriceChart({ rows, onCompute, hasSelection, busy }) {
-  if (!rows) {
-    return (
-      <div className="price">
-        <p className="muted">
-          {hasSelection
-            ? "See how much aid each selected problem costs on its own versus all together."
-            : "Select at least one problem in the left panel, then click “Compare cost of each problem”."}
-        </p>
-        {hasSelection && onCompute && (
-          <div>
-            <button type="button" className="primary" onClick={onCompute} disabled={busy}>
-              {busy ? "Comparing…" : "Compare cost of selected problems"}
-            </button>
-          </div>
-        )}
-      </div>
-    );
-  }
+// Each problem on its own, then all together, in tonnes lost against a normal day.
+export default function PriceChart({ rows }) {
+  if (!rows?.length) return null;
   const max = Math.max(...rows.map((r) => r.delivered_lost_t), 1);
   const singles = rows.filter((r) => r.events.length === 1);
   const together = rows.find((r) => r.events.length > 1);
@@ -35,7 +19,7 @@ export default function PriceChart({ rows, onCompute, hasSelection, busy }) {
       ))}
       {together && (
         <p className="small price-note">
-          Separately the disruptions cost {fmt(sum)} t; together they cost {fmt(together.delivered_lost_t)} t.
+          Separately the problems cost {fmt(sum)} t; together they cost {fmt(together.delivered_lost_t)} t.
           {together.delivered_lost_t < sum ? " They overlap: some block the same flights, so their costs do not simply add up." :
             together.delivered_lost_t > sum ? " Together they hurt more than the sum: one removes the workaround for another." : " Here they add up exactly."}
         </p>

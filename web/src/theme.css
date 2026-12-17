@@ -38,6 +38,10 @@
   --primary-hover: #4a3430;
   --strong-text: #f1e7d8;          /* emphasised text on the page: cream in dark, navy in light */
   --map-risk: #eef3f6;             /* weather overlay: pale cloud on the dark sea */
+  --cmp-a: #75a4c1;                /* Impact page: scenario A and B */
+  --cmp-b: #e9d9a6;
+  --cmp-good: var(--good);
+  --cmp-bad: var(--bad);
 
   /* the same colours as r, g, b, for rgba(var(--x-rgb), alpha) */
   --night-rgb: 15, 29, 40;
@@ -95,6 +99,8 @@
   --primary-hover: #284f79;
   --strong-text: #122247;
   --map-risk: #4f4e64;             /* slate storm cloud on the light sea */
+  --cmp-a: #528cb1;
+  --cmp-b: #b79e95;
 
   --night-rgb: 237, 234, 228;
   --surface-rgb: 247, 245, 241;

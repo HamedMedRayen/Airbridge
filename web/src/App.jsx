@@ -6,7 +6,7 @@ import MapView from "./components/MapView.jsx";
 import Timeline from "./components/Timeline.jsx";
 import Kpis from "./components/Kpis.jsx";
 import Disruptions from "./components/Disruptions.jsx";
-import PriceChart from "./components/PriceChart.jsx";
+import Compare from "./components/Compare.jsx";
 import RouteLab from "./components/RouteLab.jsx";
 import Analysts from "./components/Analysts.jsx";
 import WeatherPanel from "./components/WeatherPanel.jsx";
@@ -95,7 +95,6 @@ export default function App() {
   const [riskCost, setRiskCost] = useState(null);
   const [versus, setVersus] = useState(null);
   const [schedule, setSchedule] = useState("optimizer");
-  const [price, setPrice] = useState(null);
   const [labRoute, setLabRoute] = useState(null);
   const [busy, setBusy] = useState("plan");
   const [error, setError] = useState("");
@@ -125,14 +124,6 @@ export default function App() {
     try {
       setResult(await api.plan(selected, nowHours, risk, departCountry, arriveCountry));
       setApplied({ events: selected, now: nowHours, risk, depart: departCountry, arrive: arriveCountry });
-    }
-    catch (e) { setError(e.message); } finally { setBusy(""); }
-  }
-  async function priceAll() {
-    setBusy("price"); setError("");
-    try {
-      setPrice(await api.price(selected, nowHours, risk, departCountry, arriveCountry));
-      goTo("impact");
     }
     catch (e) { setError(e.message); } finally { setBusy(""); }
   }
@@ -194,7 +185,7 @@ export default function App() {
                 </section>
                 <section id="planner" className="glass-panel panel-left" aria-label="Mission planner controls">
                   <Disruptions scenario={scenario} selected={selected} setSelected={setSelected} nowHours={nowHours}
-                    setNowHours={setNowHours} onReplan={replan} onPrice={priceAll} busy={busy} dirty={dirty}
+                    setNowHours={setNowHours} onReplan={replan} busy={busy} dirty={dirty}
                     risk={risk} setRisk={setRisk} departCountry={departCountry} setDepartCountry={setDepartCountry}
                     arriveCountry={arriveCountry} setArriveCountry={setArriveCountry} />
                 </section>
@@ -228,17 +219,15 @@ export default function App() {
             </View>
 
             <View id="impact" view={view}>
-              <ViewHead eyebrow="Impact" title="What each problem costs" intro={status} />
-              <div className="grid-2 impact-row">
-                <Card id="impact" title="Cost of each problem"
-                  intro="How many tonnes of relief can no longer arrive within 48 hours compared with a normal day.">
-                  <PriceChart rows={price} onCompute={priceAll} hasSelection={selected.length > 0} busy={busy === "price"} />
-                </Card>
-                <Card id="weather-tradeoff" title="Weather safety trade-off"
-                  intro="Compares how much aid gets delivered vs. how far crews fly in rough weather across the three safety levels (with no other disruptions).">
-                  <WeatherPanel rows={riskCost} weather={weather} scenario={scenario} active={applied.risk} />
-                </Card>
-              </div>
+              <ViewHead eyebrow="Impact" title="Compare two scenarios"
+                intro="Set up two versions of the mission, let the optimizer plan both, and see what changes for the people waiting for aid." />
+              <Card id="impact" title="What if…?" className="impact-card">
+                <Compare scenario={scenario} initial={applied} />
+              </Card>
+              <Card id="weather-tradeoff" title="Weather safety trade-off" className="impact-weather"
+                intro="Compares how much aid gets delivered vs. how far crews fly in rough weather across the three safety levels (with no other disruptions).">
+                <WeatherPanel rows={riskCost} weather={weather} scenario={scenario} active={applied.risk} />
+              </Card>
             </View>
 
             <View id="lab" view={view}>

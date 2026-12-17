@@ -7,6 +7,21 @@ async function call(path, body) {
   return data;
 }
 
+// Streams a plain-text answer from an advisor, chunk by chunk, through onText.
+async function stream(path, body, onText) {
+  const res = await fetch(`/api${path}`, {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "The analyst could not be reached");
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    onText(decoder.decode(value, { stream: true }));
+  }
+}
+
 export const api = {
   scenario: () => call("/scenario"),
   map: () => call("/map"),
@@ -24,19 +39,10 @@ export const api = {
   riskCost: () => call("/plans/risk-cost"),
   compare: (body) => call("/routes/compare", body),
   facts: (planId) => call(`/analysts/facts/${planId}`),
-  async brief(persona, plan_id, question, onText) {
-    const res = await fetch(`/api/analysts/${persona}/brief`, {
-      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ plan_id, question }),
-    });
-    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "The analyst could not be reached");
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      onText(decoder.decode(value, { stream: true }));
-    }
-  },
+  brief: (persona, plan_id, question, onText) => stream(`/analysts/${persona}/brief`, { plan_id, question }, onText),
+  comparer: () => call("/comparer"),
+  comparerFacts: (a, b) => call("/comparer/facts", { a, b }),
+  comparerBrief: (a, b, question, onText) => stream("/comparer/brief", { a, b, question }, onText),
 };
 
 export const TAIL_COLORS = { "ATLAS-01": "#338ced", "ATLAS-02": "#e76624", "CASA-01": "#00a888", "HERC-01": "#9887ef" };

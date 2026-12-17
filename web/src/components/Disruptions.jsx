@@ -10,7 +10,7 @@ const RISK_TEXT = {
 
 export default function Disruptions({
   scenario, selected, setSelected, nowHours, setNowHours,
-  onReplan, onPrice, busy, dirty, risk, setRisk,
+  onReplan, busy, dirty, risk, setRisk,
   departCountry, setDepartCountry, arriveCountry, setArriveCountry,
 }) {
   const toggle = (id) => setSelected(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
@@ -86,9 +86,6 @@ export default function Disruptions({
       <div className="actions">
         <button type="button" className={`primary ${dirty && !busy ? "dirty" : ""}`} onClick={onReplan} disabled={busy}>
           {busy === "plan" ? "Updating plan…" : dirty ? "Apply & update plan" : (selected.length || departCountry || arriveCountry) ? "Replan with filters" : "Plan normal day"}
-        </button>
-        <button type="button" onClick={onPrice} disabled={busy || !selected.length}>
-          {busy === "price" ? "Comparing…" : "Compare cost of each problem"}
         </button>
       </div>
       {dirty && !busy && <p className="small notice">Choices changed — click “Apply &amp; update plan”.</p>}

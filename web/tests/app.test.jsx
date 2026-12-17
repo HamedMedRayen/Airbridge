@@ -29,11 +29,15 @@ vi.mock("../src/api.js", async (importOriginal) => {
       price: vi.fn(async () => []),
       compare: vi.fn(async () => ({ found: false })),
       brief: vi.fn(async (_who, _plan, _q, onText) => { onText("Le CASA-01 vole vers les pistes courtes."); }),
+      comparer: vi.fn(async () => ({ id: "varga", name: "Dr. Inès Varga", role: "What-if analyst", voice: "Calm.", backstory: "Former catastrophe modeller." })),
+      comparerFacts: vi.fn(async () => ({ b_minus_a: { delivered_t: -40 } })),
+      comparerBrief: vi.fn(async (_a, _b, _q, onText) => { onText("Scenario B leaves Kalamata 40 t short."); }),
     },
   };
 });
 
 import App from "../src/App.jsx";
+import { api } from "../src/api.js";
 
 // The app shows one full-screen view at a time; this opens one the way the top bar does (by its URL hash).
 async function go(id) {
@@ -56,7 +60,7 @@ describe("AirBridge dashboard", () => {
     for (const id of ["planner", "map", "results", "schedule", "impact", "weather-tradeoff", "lab", "routes", "advisors", "graph"]) {
       expect(document.getElementById(id), id).not.toBeNull();
     }
-    for (const title of ["Mission planner", "Flight schedule (48 hours)", "Cost of each problem", "Weather safety trade-off",
+    for (const title of ["Mission planner", "Flight schedule (48 hours)", "What if…?", "Weather safety trade-off",
       "Smart plan vs. manual rule of thumb", "Route finder (algorithm comparison)", "Ask an AI advisor", "Neo4j Bloom explorer"]) {
       expect(screen.getAllByText(title).length, title).toBeGreaterThan(0);
     }
@@ -72,7 +76,7 @@ describe("AirBridge dashboard", () => {
     expect(scenario.events.length).toBe(5);
     planner.getByRole("slider");
     planner.getByText("Plan normal day");
-    planner.getByText("Compare cost of each problem");
+    expect(planner.queryByText(/Compare cost/)).toBeNull(); // comparing lives on the Impact page now
     screen.getByText("System info");
     expect(document.querySelector(".actions + p")).toBeNull(); // the stray "0" under the buttons is gone
   });
@@ -107,9 +111,30 @@ describe("AirBridge dashboard", () => {
     const lab = document.getElementById("lab").textContent;
     for (const t of ["+54 t", "Priority score", "3,291", "3,148", "Manual rule", "Difference"]) expect(lab, t).toContain(t);
     within(document.getElementById("routes")).getByText("Find fastest route");
-    expect(document.getElementById("impact").textContent).toContain("Select at least one problem");
+    const impact = document.getElementById("impact").textContent;
+    for (const t of ["Quick questions", "Scenario A", "Scenario B", "Compare A and B", "Dr. Inès Varga"]) expect(impact, t).toContain(t);
     const wx = document.getElementById("weather-tradeoff").textContent;
     for (const t of ["Aid delivered in 48 hours", "Distance flown in rough weather", "Current weather at relief airfields", "Kithira", "High risk (0.73)"]) expect(wx, t).toContain(t);
+  });
+
+  it("impact: a quick question plans both scenarios, compares them and Inès explains", async () => {
+    await renderApp();
+    await go("impact");
+    const box = within(document.getElementById("impact"));
+    const worse = structuredClone(plan);
+    worse.plan.id = "worse";
+    worse.plan.metrics.delivered_t -= 40;
+    worse.plan.metrics.by_need = worse.plan.metrics.by_need.map((n) => (n.airfield === "LGKL" ? { ...n, delivered: Math.max(0, n.delivered - 40) } : n));
+    api.plan.mockClear();
+    api.plan.mockResolvedValueOnce(plan).mockResolvedValueOnce(worse);
+    fireEvent.click(box.getByText("What if the Kalamata runway is hit?"));
+    await box.findByText(/Scenario B delivers 40 t less aid than A/);
+    expect(api.plan).toHaveBeenNthCalledWith(1, [], 0, "off", "", "");
+    expect(api.plan).toHaveBeenNthCalledWith(2, ["runway_kalamata"], 6, "off", "", "");
+    for (const t of ["Aid delivered in 48 h", "Who feels the difference", "Kalamata", "−40 t"]) box.getAllByText(t, { exact: false });
+    fireEvent.click(box.getByText("Where does the difference hurt most?"));
+    await box.findByText("Scenario B leaves Kalamata 40 t short.");
+    expect(api.comparerBrief.mock.calls[0][1]).toEqual({ plan_id: "worse", label: expect.stringMatching(/^B: Runway hit/) });
   });
 
   it("schedule: 48 h Gantt, plan toggle shared with the hero, hover details", async () => {
