@@ -1,23 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { fmt } from "../api.js";
 import Delta from "./Delta.jsx";
 import InfoTip from "./InfoTip.jsx";
+import HeroRadar from "./HeroRadar.jsx";
+import HeroBackdrop from "./HeroBackdrop.jsx";
+import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion.js";
+import Roll from "./Roll.jsx";
 
-// Set in vite.config.js: true when web/public/images/hero.jpg exists (checked at dev-server start / build).
-const HAS_PHOTO = typeof __HERO_IMAGE__ !== "undefined" && __HERO_IMAGE__;
-
-function usePrefersReducedMotion() {
-  const query = "(prefers-reduced-motion: reduce)";
-  const [reduced, setReduced] = useState(() => typeof window !== "undefined" && !!window.matchMedia?.(query).matches);
-  useEffect(() => {
-    const mq = window.matchMedia?.(query);
-    if (!mq) return;
-    const on = () => setReduced(mq.matches);
-    mq.addEventListener?.("change", on);
-    return () => mq.removeEventListener?.("change", on);
-  }, []);
-  return reduced;
-}
+// Set in vite.config.js (checked at dev-server start / build): the flight video wins over the photo.
+const HAS_VIDEO = typeof __HERO_VIDEO__ !== "undefined" && __HERO_VIDEO__;
+const HAS_PHOTO = !HAS_VIDEO && typeof __HERO_IMAGE__ !== "undefined" && __HERO_IMAGE__;
 
 const ROUTE = "M-60 130 C 300 30, 700 150, 1000 105 S 1350 25, 1500 70";
 const TRAILS = [[0.22, 0.12], [0.12, 0.22], [0.05, 0.45]]; // [length as share of the path, opacity]
@@ -62,17 +54,18 @@ function HeroFlight() {
   );
 }
 
-function Tile({ label, value, children, tip }) {
+// The value rolls like a departure board when it changes; screen readers only get the final value.
+function Tile({ label, value, children, tip, index }) {
   return (
     <div className="hero-tile">
-      <p className="hero-tile-value">{value}</p>
+      <p className="hero-tile-value"><Roll value={value} delay={index * 80} /></p>
       <p className="hero-tile-label">{label}{tip}</p>
       <div className="hero-tile-change">{children}</div>
     </div>
   );
 }
 
-export default function HeroOverview({ scenario, plan, baseline, status, busy, schedule, setSchedule, ruleReady, onStart }) {
+export default function HeroOverview({ scenario, map, plan, baseline, status, busy, schedule, setSchedule, ruleReady, onStart }) {
   const needed = scenario ? scenario.needs.reduce((s, n) => s + n.tonnes, 0) : null;
   const relief = scenario ? new Set(scenario.needs.map((n) => n.airfield)).size : null;
   const m = plan?.metrics, b = baseline?.metrics;
@@ -80,9 +73,11 @@ export default function HeroOverview({ scenario, plan, baseline, status, busy, s
   const normal = <span className="delta same">normal day (reference)</span>;
 
   return (
-    <section className={`hero ${HAS_PHOTO ? "has-photo" : ""}`} id="top" aria-labelledby="hero-title"
+    <section className={`hero ${HAS_PHOTO ? "has-photo" : ""} ${HAS_VIDEO ? "has-video" : ""}`} id="top" aria-labelledby="hero-title"
       style={HAS_PHOTO ? { backgroundImage: "var(--hero-shade), url(/images/hero.jpg)" } : undefined}>
-      <HeroFlight />
+      {HAS_VIDEO && <HeroBackdrop />}
+      {map && scenario && <HeroRadar map={map} scenario={scenario} plan={plan} />}
+      {!HAS_VIDEO && <HeroFlight />}
       <div className="hero-inner">
         <div className="hero-copy">
           <p className="kicker">Exercise Phoenix Bridge · earthquake relief in southern Greece</p>
@@ -110,16 +105,16 @@ export default function HeroOverview({ scenario, plan, baseline, status, busy, s
         </div>
 
         <div className="hero-tiles" aria-label="Key results of the current plan">
-          <Tile label="Aid delivered in 48 h" value={m ? `${fmt(m.coverage_pct, 0)}%` : "–"}>
+          <Tile index={0} label="Aid delivered in 48 h" value={m ? `${fmt(m.coverage_pct, 0)}%` : "–"}>
             {m && (isBase ? normal : <Delta now={m.delivered_t} base={b.delivered_t} />)}
           </Tile>
-          <Tile label="Medical aid" value={m ? `${fmt(m.medical_t)} / ${fmt(m.medical_needed_t)} t` : "–"}>
+          <Tile index={1} label="Medical aid" value={m ? `${fmt(m.medical_t)} / ${fmt(m.medical_needed_t)} t` : "–"}>
             {m && (isBase ? normal : <Delta now={m.medical_t} base={b.medical_t} />)}
           </Tile>
-          <Tile label="Delivered on Day 1" value={m ? `${fmt(m.delivered_day1_t)} t` : "–"}>
+          <Tile index={2} label="Delivered on Day 1" value={m ? `${fmt(m.delivered_day1_t)} t` : "–"}>
             {m && (isBase ? normal : <Delta now={m.delivered_day1_t} base={b.delivered_day1_t} />)}
           </Tile>
-          <Tile label="Plan quality" tip={<InfoTip term="quality" label="plan quality" />}
+          <Tile index={3} label="Plan quality" tip={<InfoTip term="quality" label="plan quality" />}
             value={plan ? (plan.solver.status === "optimal" ? "Best" : `≤ ${plan.solver.gap_pct}%`) : "–"}>
             {plan && <span className="delta same">{plan.solver.status === "optimal" ? "best possible solution found" : "from the theoretical best"} ({plan.solver.seconds} s)</span>}
           </Tile>
