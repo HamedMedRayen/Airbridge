@@ -23,6 +23,16 @@ npm run dev       # starts everything, then open http://localhost:5173
 
 Your Neo4j and Groq keys are already in `.env`. That file is git-ignored; never commit it.
 
+## Live site
+
+https://airbridgeforces.vercel.app runs the whole app on Vercel. `vercel.json` describes three services in one project: the
+dashboard (`web`), the gateway (`server`, under `/api`) and the engine (`engine`), which only the gateway can reach.
+
+- The weather forecast is taken once a day and finished plans are kept in a private Vercel Blob store, so a question
+  that was already answered that day comes back at once. A nightly job prepares the three normal-day plans.
+- `GROQ_API_KEY` and `GROQ_MODEL` are set in the Vercel project settings, not in the repository.
+- After changing the planning model, raise `PLAN_VERSION` in `engine/app/service.py` so stored plans are not reused.
+
 ## Architecture
 
 ```
@@ -42,6 +52,7 @@ React (web, :5173)  →  Node.js gateway (server, :4000)  →  FastAPI engine (e
 | `engine/app/scenario.py` | Applies events, derives every feasible mission and why others fail |
 | `engine/app/planner.py` | CP-SAT model for scheduling and loading |
 | `engine/app/dispatcher.py` | Hand-planning rule used as a baseline |
+| `engine/app/shared.py` | Online only: plans and weather shared between copies of the engine |
 | `engine/app/routers/` | FastAPI routes: scenario, routes, plans, briefings |
 | `server/src/personas.js` | The analysts' backstories and ground rules |
 | `server/src/facts.js` | Computes every number the analysts may quote |
@@ -142,6 +153,7 @@ Configured in `.env` (see `.env.example`, `engine/app/config.py`, and `server/sr
 | `PORT` | `4000` | Server | Port for the Express gateway |
 | `SOLVER_SECONDS` | `8` | Engine | CP-SAT time limit in seconds per solve (baseline uses `1.5x`) |
 | `LIVE_WIND` | `"1"` | Engine | `"1"` fetches Open-Meteo forecast; any other value uses the fallback weather picture |
+| `BLOB_STORE_ID` / `BLOB_READ_WRITE_TOKEN` | `""` | Engine | Set by Vercel; turns on storage shared between copies of the engine |
 | `DUCKDB_PATH` | `data/airbridge.duckdb` | Engine | Path to the DuckDB database storing plans, weather snapshots, and briefings |
 
 ## Data variables
