@@ -47,7 +47,7 @@ def history(request: Request):
 @router.get("/{plan_id}/versus-rule")
 def versus_rule(plan_id: str, request: Request):
     s = request.app.state.service
-    plan = s.store.plan(plan_id)
+    plan = s.find_plan(plan_id)
     if not plan:
         raise HTTPException(404, "plan not found")
     return _guard(lambda: s.versus_rule(plan))
@@ -56,7 +56,7 @@ def versus_rule(plan_id: str, request: Request):
 @router.get("/{plan_id}")
 def one(plan_id: str, request: Request):
     s = request.app.state.service
-    plan = s.store.plan(plan_id)
+    plan = s.find_plan(plan_id)
     if not plan:
         raise HTTPException(404, "plan not found")
     return dict(plan=plan, baseline=s.baseline(plan.get("risk", "off")))

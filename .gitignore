@@ -5,3 +5,6 @@ __pycache__/
 *.duckdb*
 web/dist/
 .venv/
+.vercel
+.env.local
+engine/data/

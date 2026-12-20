@@ -21,11 +21,11 @@ class Store:
     def _now(self):
         return datetime.now(timezone.utc).replace(tzinfo=None)
 
-    def save_plan(self, plan):
-        plan["id"] = uuid.uuid4().hex[:8]
+    def save_plan(self, plan, plan_id=None):
+        plan["id"] = plan_id or uuid.uuid4().hex[:8]
         m = plan["metrics"]
         with self.lock:
-            self.db.execute("INSERT INTO plans VALUES (?,?,?,?,?,?,?,?)", [
+            self.db.execute("INSERT OR REPLACE INTO plans VALUES (?,?,?,?,?,?,?,?)", [
                 plan["id"], self._now(), ",".join(plan["events"] + [f"risk:{plan['risk']}"]), plan["now_hours"],
                 m["delivered_t"], m["score"], m["fuel_t"], json.dumps(plan)])
         return plan

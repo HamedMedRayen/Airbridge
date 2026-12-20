@@ -24,7 +24,7 @@ def weather_layer(request: Request):
 
 @router.get("/map")
 def map_data():
-    return json.loads((config.ROOT / "data" / "map.json").read_text(encoding="utf-8"))
+    return json.loads(config.MAP_JSON.read_text(encoding="utf-8"))
 
 
 @router.post("/reload")

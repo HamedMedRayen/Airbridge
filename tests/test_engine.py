@@ -1,5 +1,5 @@
 """Checks that every plan respects the model's constraints. Run: pytest tests"""
-import itertools, sys
+import itertools, json, sys
 from pathlib import Path
 import pytest
 
@@ -8,7 +8,7 @@ import os
 os.environ["NEO4J_URI"] = ""
 os.environ["LIVE_WIND"] = "0"
 os.environ["SOLVER_SECONDS"] = "6"
-from app import routing
+from app import config, planner, routing
 from app.service import Service
 from app.store import Store
 
@@ -159,3 +159,30 @@ def test_country_filters_also_apply_to_flights_already_flown(service):
     assert all(fields[s["dest"]]["country"] == "GR" for s in gr["sorties"])
     rule = service.rule_plan(["ionian_storm"], 6, "off", depart_country="FR")
     assert all(s["base"] == "LFMI" for s in rule["sorties"])
+
+
+class FakeShared:
+    """Stands in for the online storage: one dict seen by several copies of the engine."""
+    def __init__(self):
+        self.files = {}
+
+    def get(self, name):
+        return json.loads(self.files[name]) if name in self.files else None
+
+    def publish(self, name, value):
+        if name in self.files:
+            return self.get(name)
+        self.files[name] = json.dumps(value)
+        return value
+
+
+def test_two_online_copies_share_plans_and_do_not_solve_twice(monkeypatch):
+    monkeypatch.setattr(config, "SOLVER_SECONDS", 1.0)
+    shared = FakeShared()
+    one, two = Service(Store(":memory:"), shared), Service(Store(":memory:"), shared)
+    first = one.plan(["runway_kalamata"], 6)
+    monkeypatch.setattr(planner, "solve", lambda *a, **k: pytest.fail("the second copy solved again"))
+    assert two.find_plan(first["plan"]["id"])["metrics"] == first["plan"]["metrics"]
+    again = two.plan(["runway_kalamata"], 6)
+    assert again["plan"]["id"] == first["plan"]["id"] and again["baseline"]["id"] == first["baseline"]["id"]
+    assert two.find_plan("nosuchplan") is None and two.find_plan("../weather/x") is None

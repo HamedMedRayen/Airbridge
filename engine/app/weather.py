@@ -61,6 +61,16 @@ class Weather:
         self.source, self.live = source, live
         self.fetched = time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime())
 
+    # ---- sharing one day's weather between copies of the engine
+    def to_dict(self):
+        return dict(samples=self.samples, fields=self.fields, source=self.source, live=self.live, fetched=self.fetched)
+
+    @classmethod
+    def from_dict(cls, d):
+        w = cls(d["samples"], d["fields"], d["source"], d["live"])
+        w.fetched = d["fetched"]
+        return w
+
     # ---- wind
     def vector(self, lat, lon):
         s = min(self.samples, key=lambda s: (s["lat"] - lat) ** 2 + (s["lon"] - lon) ** 2)

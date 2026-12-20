@@ -9,7 +9,8 @@ import { brief } from "./analyst.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 dotenv.config({ path: path.join(ROOT, ".env") });
-const ENGINE = process.env.ENGINE_URL || "http://127.0.0.1:8000";
+const ENGINE = (process.env.ENGINE_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
+const ONLINE = Boolean(process.env.VERCEL);
 
 async function engine(route, options = {}) {
   const res = await fetch(ENGINE + route, {
@@ -27,6 +28,20 @@ app.use(express.json({ limit: "1mb" }));
 const wrap = (fn) => (req, res) => fn(req, res).catch((e) =>
   res.status(e.status || 502).json({ error: e.cause?.code === "ECONNREFUSED" ? "The planning engine is not running on " + ENGINE : e.message }));
 
+// The public site shares one AI key, so each visitor gets a fair number of questions per minute.
+const ASKS_PER_MINUTE = 10;
+const asks = new Map();
+function askLimit(req, res, next) {
+  if (!ONLINE) return next();
+  const now = Date.now(), who = req.headers["x-real-ip"] || req.ip;
+  if (asks.size > 5000) asks.clear();
+  const recent = (asks.get(who) || []).filter((t) => now - t < 60_000);
+  if (recent.length >= ASKS_PER_MINUTE) return res.status(429).json({ error: "Too many questions at once. Please wait a minute and ask again." });
+  asks.set(who, [...recent, now]);
+  if (String(req.body?.question || "").length > 600) return res.status(400).json({ error: "Please keep the question under 600 characters." });
+  next();
+}
+
 app.get("/api/health", wrap(async (_req, res) => {
   const s = await engine("/scenario");
   res.json({ engine: "up", graph: s.source, warning: s.warning, groq: Boolean(process.env.GROQ_API_KEY) });
@@ -39,7 +54,7 @@ app.get("/api/graph", wrap(async (req, res) => {
   const qs = new URLSearchParams(req.query).toString();
   res.json(await engine(`/graph${qs ? `?${qs}` : ""}`));
 }));
-app.post("/api/reload", wrap(async (_req, res) => res.json(await engine("/reload", { method: "POST" }))));
+if (!ONLINE) app.post("/api/reload", wrap(async (_req, res) => res.json(await engine("/reload", { method: "POST" }))));
 app.post("/api/plans", wrap(async (req, res) => res.json(await engine("/plans", { method: "POST", body: req.body }))));
 app.post("/api/plans/price", wrap(async (req, res) => res.json(await engine("/plans/price", { method: "POST", body: req.body }))));
 app.get("/api/plans/:id/versus-rule", wrap(async (req, res) => res.json(await engine(`/plans/${req.params.id}/versus-rule`))));
@@ -60,7 +75,7 @@ async function comparison(a, b) {
   return buildComparison(scenario, { label: a.label || "Scenario A", plan: pa.plan }, { label: b.label || "Scenario B", plan: pb.plan });
 }
 app.post("/api/comparer/facts", wrap(async (req, res) => res.json(await comparison(req.body.a, req.body.b))));
-app.post("/api/comparer/brief", wrap(async (req, res) => {
+app.post("/api/comparer/brief", askLimit, wrap(async (req, res) => {
   const facts = await comparison(req.body.a, req.body.b);
   res.setHeader("content-type", "text/plain; charset=utf-8");
   res.setHeader("cache-control", "no-cache");
@@ -72,7 +87,7 @@ app.post("/api/comparer/brief", wrap(async (req, res) => {
   res.end();
 }));
 
-app.post("/api/analysts/:id/brief", wrap(async (req, res) => {
+app.post("/api/analysts/:id/brief", askLimit, wrap(async (req, res) => {
   const { plan_id, question = "" } = req.body;
   if (!PERSONAS[req.params.id]) return res.status(404).json({ error: "unknown analyst" });
   const [scenario, { plan, baseline }, versus] = await Promise.all([

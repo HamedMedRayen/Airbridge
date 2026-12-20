@@ -1,24 +1,72 @@
 """Application state shared by the routers."""
-import json, threading
+import hashlib, json, threading, time
 from . import config, dispatcher, graph_repo, planner, weather
 from .routing import Network
 from .scenario import World
 from .store import Store
 
 
+PLAN_VERSION = 1  # raise it when the model changes, so plans stored online by the old model are not reused
+
+
+def digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
+
+
 class Service:
-    def __init__(self, store=None):
+    def __init__(self, store=None, shared=None):
         self.store = store or Store()
+        self.shared = shared  # see shared.py; None when running locally
         self.lock = threading.Lock()
         self.reload()
 
     def reload(self):
         self.graph, self.source, self.warning = graph_repo.load_graph()
-        self.weather = weather.fetch(self.graph["airfields"])
+        self.day = time.strftime("%Y-%m-%d", time.gmtime())
+        self.weather = self._weather_of_the_day() if self.shared else weather.fetch(self.graph["airfields"])
+        self.conditions = digest([PLAN_VERSION, config.SOLVER_SECONDS, self.graph, self.weather.samples, self.weather.fields])
         self.network = Network(self.graph, self.weather)
         self.store.save_weather(self.weather.summary(self.graph["airfields"]))
         self._baseline = {}
         self._rule_baseline = {}
+
+    def _weather_of_the_day(self):
+        """One forecast per day for all copies of the engine, so they agree and the day's plans can be reused."""
+        name = f"weather/{self.day}.json"
+        saved = self.shared.get(name)
+        if saved:
+            return weather.Weather.from_dict(saved)
+        fresh = weather.fetch(self.graph["airfields"])
+        # the fallback picture is never stored: the next copy should try the live forecast again
+        return weather.Weather.from_dict(self.shared.publish(name, fresh.to_dict())) if fresh.live else fresh
+
+    def refresh_if_new_day(self):
+        if self.shared and self.day != time.strftime("%Y-%m-%d", time.gmtime()):
+            self.reload()
+
+    def _saved(self, *question):
+        """(plan id, plan) for a question in today's conditions. Online the id is derived from the question, so any
+        copy of the engine finds the same plan; locally there is no id yet and nothing to find."""
+        if not self.shared:
+            return None, None
+        plan_id = digest([self.conditions, *question])[:12]
+        return plan_id, self.find_plan(plan_id)
+
+    def _save(self, plan, plan_id):
+        plan = self.store.save_plan(plan, plan_id)
+        if self.shared:
+            published = self.shared.publish(f"plans/{plan_id}.json", plan)
+            if published is not plan:  # another copy answered first: everybody uses its plan
+                plan = self.store.save_plan(published, plan_id)
+        return plan
+
+    def find_plan(self, plan_id):
+        plan = self.store.plan(plan_id)
+        if not plan and self.shared and plan_id.isalnum():
+            plan = self.shared.get(f"plans/{plan_id}.json")
+            if plan:
+                self.store.save_plan(plan, plan_id)
+        return plan
 
     def world(self, events=(), risk="off", depart_country="", arrive_country=""):
         return World(self.graph, self.network, events, risk, depart_country, arrive_country)
@@ -27,11 +75,15 @@ class Service:
         """The plan with no disruption, for one weather tolerance. Solved once, then reused."""
         with self.lock:
             if risk not in self._baseline:
+                plan_id, saved = self._saved([], 0.0, risk, "", "")
+                if saved:
+                    self._baseline[risk] = saved
+                    return saved
                 world = self.world((), risk)
                 # the dispatcher rule's plan is the starting point, so the optimizer can only improve on it
                 result = planner.solve(world, seconds=config.SOLVER_SECONDS * 1.5,
                                        hint=dispatcher.solve(world)["sorties"])
-                self._baseline[risk] = self.store.save_plan(self._package(world, result, 0.0))
+                self._baseline[risk] = self._save(self._package(world, result, 0.0), plan_id)
             return self._baseline[risk]
 
     def _package(self, world, result, now_hours, method="optimizer"):
@@ -62,10 +114,13 @@ class Service:
             return dict(plan=base, baseline=base)
         # sorties that began before the events are kept as flown
         effective_now = now_hours if events else 0.0
+        plan_id, saved = self._saved(sorted(set(events)), float(effective_now), risk, depart_country, arrive_country)
+        if saved:
+            return dict(plan=saved, baseline=base)
         frozen = self._flown(world, base["sorties"], effective_now) if events else []
         start = dispatcher.solve(world, frozen, effective_now)["sorties"]
         result = planner.solve(world, config.SOLVER_SECONDS, frozen=frozen, now_hours=effective_now, hint=start)
-        return dict(plan=self.store.save_plan(self._package(world, result, effective_now)), baseline=base)
+        return dict(plan=self._save(self._package(world, result, effective_now), plan_id), baseline=base)
 
     def price(self, events, now_hours=0.0, risk="off", depart_country="", arrive_country=""):
         """What each disruption costs on its own, and what they cost together."""

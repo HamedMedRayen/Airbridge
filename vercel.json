@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["cdg1"],
+  "services": {
+    "web": { "root": "web/", "framework": "vite" },
+    "gateway": {
+      "root": "server/",
+      "framework": "express",
+      "bindings": [{ "type": "service", "service": "engine", "format": "url", "env": "ENGINE_URL" }]
+    },
+    "engine": {
+      "root": "engine/",
+      "framework": "fastapi",
+      "entrypoint": "app.main:app",
+      "buildCommand": "mkdir -p data && cp ../data/graph.json ../data/map.json data/"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "gateway" } },
+    { "source": "/(.*)", "destination": { "service": "web" } }
+  ],
+  "crons": [{ "path": "/api/plans/risk-cost", "schedule": "15 0 * * *" }]
+}
