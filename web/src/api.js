@@ -40,6 +40,7 @@ export const api = {
   price: (events, now_hours, risk, depart_country = "", arrive_country = "") =>
     call("/plans/price", { events, now_hours, risk, depart_country, arrive_country }),
   weather: () => call("/weather"),
+  validation: () => call("/validation"),
   versusRule: (planId) => call(`/plans/${planId}/versus-rule`),
   riskCost: () => call("/plans/risk-cost"),
   compare: (body) => call("/routes/compare", body),

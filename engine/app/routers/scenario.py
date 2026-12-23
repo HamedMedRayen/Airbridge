@@ -1,5 +1,5 @@
 import json
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
 from .. import config, graph_repo, weather
 
 router = APIRouter(tags=["scenario"])
@@ -25,6 +25,14 @@ def weather_layer(request: Request):
 @router.get("/map")
 def map_data():
     return json.loads(config.MAP_JSON.read_text(encoding="utf-8"))
+
+
+@router.get("/validation")
+def validation():
+    """Results of scripts/validate.py: the model checked against real observations."""
+    if not config.VALIDATION_JSON.exists():
+        raise HTTPException(404, "no validation results yet: run python scripts/validate.py")
+    return json.loads(config.VALIDATION_JSON.read_text(encoding="utf-8"))
 
 
 @router.post("/reload")

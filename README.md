@@ -129,6 +129,32 @@ Closing an airspace or adding a storm removes every leg that crosses it.
 The dashboard has the full set of equations, with this scenario's values, under **Lab → How every number is
 calculated** (`web/src/components/Methods.jsx`).
 
+## Validation
+
+`python scripts/validate.py` checks the model against real data and writes `data/validation.json`, shown in the
+dashboard on the **Validation** page (downloads are cached in `data/validation_cache/`).
+
+- **Weather score against observations.** For the last 365 days, the airfield score is computed hour by hour from the
+  forecasts Open-Meteo actually issued (Historical Forecast API) and from the METARs observed at the same airfields
+  (Iowa Environmental Mesonet archive). Result for 2025-12-23 to 2026-12-22 (10 airfields with METARs; Sitia and Milos
+  have none): the Balanced rule would close 690 airfield-days, but only 23 % of them had a single observed bad hour,
+  and only 3.4 % of the closed hours were really bad. The forecast catches 61 % of the bad hours but 86 % of its bad
+  hours never happen (mostly fog). Thunderstorms from CAPE: 28 % of reported storm days caught, 83 % false alarms.
+  So weather-cautious plans are pessimistic; closing airfields hour by hour and using TAF/METAR would fix most of it.
+- **Checks of the check.** Every raw METAR (148,668 reports) is decoded a second time by our own decoder and
+  compared with the archive's numbers: visibility and wind agree on all but one report, and the bad / fine verdict
+  differs in 1 of 80,298 hours, so the units and parsing are right (`tests/test_validate.py` also checks the decoder
+  on reports with known answers). Three sample days (a confirmed closure, a false alarm, a missed bad day) are shown
+  hour by hour with the raw METARs, to verify by hand. The test is repeated with the ICON-EU runs issued 1 and 2 days
+  before (Open-Meteo Single Runs API, kept from 2026-04-02): 36 % of bad hours caught 2 days ahead against 38 % for the
+  archive, 17 % against 18 % of closed days confirmed. So the lead time is not the problem and the conclusions hold
+  for a 48-hour plan (only 80 really bad hours in that period, so a few points either way are chance).
+- **Routing.** Dijkstra and Bellman-Ford agree on all 45 (type, base, destination) pairs; routes are a median 0.7 %
+  longer than the great circle.
+- **Solver.** The 8 s plan is 1.6 % below an 80 s run on the priority score.
+- **Sensitivity.** Ground times and cruise speed move the tonnes delivered by about 12 %, payload by 6 %, parking and
+  stocks by less than 5 %: real ground times and speeds are the assumptions most worth sourcing.
+
 ## The analysts
 
 The LLM never decides anything. Node computes a fact sheet from the plan

@@ -12,7 +12,7 @@
       "root": "engine/",
       "framework": "fastapi",
       "entrypoint": "app.main:app",
-      "buildCommand": "mkdir -p data && cp ../data/graph.json ../data/map.json data/"
+      "buildCommand": "mkdir -p data && cp ../data/graph.json ../data/map.json ../data/validation.json data/"
     }
   },
   "rewrites": [

@@ -221,3 +221,11 @@ def test_fuel_bases_are_linked_in_the_bloom_graph(service):
         assert any(e["source"] == center for e in g["edges"]), f"{center} has no outgoing link"
         assert any(e["target"] == center for e in g["edges"]), f"{center} has no incoming link"
 
+
+def test_validation_results_are_served_and_consistent():
+    from app.routers import scenario as scenario_router
+    v = scenario_router.validation()
+    s = v["weather"]["summary"]["balanced"]
+    assert s["days_closed_confirmed"] <= s["days_closed"] <= s["airfield_days"]
+    assert 0 <= s["hourly"]["pod"] <= 1 and 0 <= s["hourly"]["far"] <= 1
+    assert v["routing"]["dijkstra_equals_bellman_ford"] == v["routing"]["pairs"]

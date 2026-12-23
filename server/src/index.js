@@ -59,6 +59,7 @@ app.get("/api/health", wrap(async (_req, res) => {
 app.get("/api/scenario", wrap(async (_req, res) => res.json(await engine("/scenario"))));
 app.get("/api/weather", wrap(async (_req, res) => res.json(await engine("/weather"))));
 app.get("/api/plans/risk-cost", wrap(async (_req, res) => res.json(await engine("/plans/risk-cost"))));
+app.get("/api/validation", wrap(async (_req, res) => res.json(await engine("/validation"))));
 app.get("/api/map", wrap(async (_req, res) => res.json(await engine("/map"))));
 app.get("/api/graph", wrap(async (req, res) => {
   const qs = new URLSearchParams(req.query).toString();

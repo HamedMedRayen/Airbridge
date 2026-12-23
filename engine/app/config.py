@@ -13,6 +13,7 @@ NEO4J_DATABASE = os.getenv("NEO4J_DATABASE", "neo4j")
 DATA = ROOT / "data" if (ROOT / "data" / "graph.json").exists() else Path(__file__).resolve().parents[1] / "data"
 GRAPH_JSON = DATA / "graph.json"
 MAP_JSON = DATA / "map.json"
+VALIDATION_JSON = DATA / "validation.json"  # written by scripts/validate.py
 SHARED_STORAGE = bool(os.getenv("BLOB_STORE_ID") or os.getenv("BLOB_READ_WRITE_TOKEN"))
 # online the disk is read-only and plans are kept in shared storage, so the history only lives in memory
 DUCKDB_PATH = os.getenv("DUCKDB_PATH") or (":memory:" if SHARED_STORAGE else ROOT / "data" / "airbridge.duckdb")
