@@ -100,6 +100,17 @@ def bloom_graph(graph, source, mode="domain", center="LGKL", include_legs=False)
         for a in graph["airfields"]:
             if a["runway_m"] >= t["min_runway_m"]:
                 add_edge(t["code"], a["id"], "CAN_LAND_AT", {"runway_m": a["runway_m"]})
+    # Fuel bases (Sigonella, Malta, Athens, Chania) hold no cargo and no aircraft: what ties them to the rest of the
+    # graph is that they refuel the aircraft (REFUELS) and that legs join them directly to other airfields.
+    fields = {a["id"]: a for a in graph["airfields"]}
+    types = {t["code"]: t for t in graph["aircraft_types"]}
+    for ac in graph["aircraft"]:
+        for a in graph["airfields"]:
+            if a["fuel"] and a["id"] != ac["base"] and a["runway_m"] >= types[ac["type"]]["min_runway_m"]:
+                add_edge(a["id"], ac["tail"], "REFUELS")
+    for leg in graph["legs"]:
+        if leg["a"] in fields and leg["b"] in fields:
+            add_edge(leg["a"], leg["b"], "DIRECT_LEG", {"km": leg["dist_km"], "leg": leg["id"]})
     for row in graph["stock"]:
         add_edge(row["airfield"], row["cargo"], "STOCKS", {"tonnes": row["tonnes"]})
     for row in graph["needs"]:

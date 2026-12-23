@@ -6,7 +6,7 @@ from .scenario import World
 from .store import Store
 
 
-PLAN_VERSION = 1  # raise it when the model changes, so plans stored online by the old model are not reused
+PLAN_VERSION = 2  # raise it when the model changes, so plans stored online by the old model are not reused
 
 
 def digest(value):

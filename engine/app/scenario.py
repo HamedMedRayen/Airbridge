@@ -96,8 +96,10 @@ class World:
             return result
 
         options = []
+        # a refuelling stop is an airfield like any other: it must take the aircraft and be inside the weather tolerance
         stops = [None] + [f for f, a in self.airfields.items()
-                          if a["fuel"] and f != base and a["runway_m"] >= t["min_runway_m"]]
+                          if a["fuel"] and f != base and a["runway_m"] >= t["min_runway_m"]
+                          and self.network.weather.field(f)["risk"] <= self.mode["field_limit"]]
         for stop in stops:
             first = routing.dijkstra(adj, dest, stop or base)
             second = routing.dijkstra(adj, stop, base) if stop else None
@@ -119,14 +121,22 @@ class World:
 
         _, payload, minutes, stop, back_hours, back_path, first, second = max(options, key=lambda o: o[0])
         flight_hours = out["hours"] + back_hours
+        # the route the aircraft would fly if weather were ignored: the difference is what the safety level costs
+        if self.risk == "off":
+            fast = out
+        else:
+            fast_adj = self.network.adjacency(t["cruise_kmh"], self.closed_for(base), self.storms, MODES["off"])
+            fast = routing.dijkstra(fast_adj, base, dest) or out
         result.update(
             feasible=True, payload_t=payload, refuel_at=stop,
             out_hours=round(out["hours"], 3), back_hours=round(back_hours, 3),
             flight_hours=round(flight_hours, 2),
             distance_km=round(out["km"] + first["km"] + (second["km"] if second else 0)),
-            max_risk=max(out["max_risk"], first["max_risk"], second["max_risk"] if second else 0, wx["risk"]),
+            max_risk=max(out["max_risk"], first["max_risk"], second["max_risk"] if second else 0, wx["risk"],
+                         self.network.weather.field(stop)["risk"] if stop else 0),
             risky_km=out["risky_km"] + first["risky_km"] + (second["risky_km"] if second else 0),
             field_risk=round(wx["risk"], 2),
+            out_max_risk=out["max_risk"], fast_out_hours=round(fast["hours"], 3), fast_out_max_risk=fast["max_risk"],
             fuel_t=round(flight_hours * t["fuel_burn_tph"], 1),
             duration_steps=int(-(-minutes // STEP_MIN)),
             unload_from_steps=int(-(-(t["load_min"] + out["hours"] * 60) // STEP_MIN)),

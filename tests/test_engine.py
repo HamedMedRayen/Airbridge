@@ -186,3 +186,38 @@ def test_two_online_copies_share_plans_and_do_not_solve_twice(monkeypatch):
     again = two.plan(["runway_kalamata"], 6)
     assert again["plan"]["id"] == first["plan"]["id"] and again["baseline"]["id"] == first["baseline"]["id"]
     assert two.find_plan("nosuchplan") is None and two.find_plan("../weather/x") is None
+
+
+@pytest.mark.parametrize("risk", ["balanced", "cautious"])
+def test_refuel_stops_respect_the_airfield_weather_limit(service, risk):
+    """A fogged-in fuel base is as closed as a fogged-in destination."""
+    from app.scenario import World
+    from app.weather import Weather
+    w = service.weather
+    fields = dict(w.fields)
+    for f in ("LICZ", "LMML", "LGAV", "LGSA"):
+        fields[f] = dict(risk=1.0, cause="low visibility")
+    fogged = Weather(w.samples, fields, w.source, w.live)
+    world = World(service.graph, routing.Network(service.graph, fogged), (), risk)
+    for m in world.missions.values():
+        if m["feasible"]:
+            assert m["refuel_at"] not in ("LICZ", "LMML", "LGAV", "LGSA"), m
+
+
+def test_missions_keep_the_weather_blind_route_for_comparison(service):
+    world = service.world((), "cautious")
+    for m in world.missions.values():
+        if m["feasible"]:
+            assert m["fast_out_hours"] <= m["out_hours"] + 1e-6  # the weather-blind route is never slower
+            assert m["out_max_risk"] <= world.mode["limit"]
+
+
+def test_fuel_bases_are_linked_in_the_bloom_graph(service):
+    from app import graph_repo
+    for center in ("LICZ", "LMML"):
+        g = graph_repo.bloom_graph(service.graph, service.source, mode="ego", center=center)
+        types = {e["type"] for e in g["edges"] if center in (e["source"], e["target"])}
+        assert {"REFUELS", "DIRECT_LEG", "CAN_LAND_AT"} <= types, (center, types)
+        assert any(e["source"] == center for e in g["edges"]), f"{center} has no outgoing link"
+        assert any(e["target"] == center for e in g["edges"]), f"{center} has no incoming link"
+

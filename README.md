@@ -69,6 +69,11 @@ Relationships: `(Leg)-[:FROM|TO]->(Point)`, `(Leg)-[:CROSSES]->(Airspace|Weather
 `(Aircraft)-[:BASED_AT]->(Airfield)`, `(Airfield)-[:STOCKS|NEEDS {tonnes}]->(Cargo)`,
 `(Event)-[:AFFECTS]->(...)`.
 
+The dashboard's graph explorer adds two relationships derived from the data, so the fuel bases
+(Sigonella, Malta, Athens, Chania), which hold no cargo and no aircraft, are not left isolated:
+`(Airfield)-[:REFUELS]->(Aircraft)` for every fuel base an aircraft can land at, and
+`(Airfield)-[:DIRECT_LEG {km}]->(Airfield)` for airfields joined by a single leg.
+
 Legs are 4,071 segments between a 1° waypoint grid and the airfields. Each one records
 which national airspaces and weather zones it crosses (computed from Natural Earth borders).
 Closing an airspace or adding a storm removes every leg that crosses it.
@@ -81,7 +86,8 @@ Closing an airspace or adding a storm removes every leg that crosses it.
    Bellman-Ford gives the same answer and is used for comparison in the Route lab.
 2. **Missions.** For each aircraft and destination, the payload is read from the
    manufacturer's payload/range curve for the distance flown before refuelling, with a
-   500 km reserve. If a refuelling stop on the way back carries more per hour, it is used.
+   500 km reserve. If a refuelling stop on the way back carries more per hour, it is used. A fuel base whose
+   own weather is above the tolerance's airfield limit is not used as a stop.
    Missions that are impossible keep a reason (runway too short, no cleared route, out of range).
 3. **Scheduling (CP-SAT).**
    - Decisions: for each aircraft's k-th sortie, whether it flies, where, when, and tonnes of each cargo.
