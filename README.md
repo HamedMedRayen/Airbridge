@@ -31,6 +31,8 @@ dashboard (`web`), the gateway (`server`, under `/api`) and the engine (`engine`
 - The weather forecast is taken once a day and finished plans are kept in a private Vercel Blob store, so a question
   that was already answered that day comes back at once. A nightly job prepares the three normal-day plans.
 - `GROQ_API_KEY` and `GROQ_MODEL` are set in the Vercel project settings, not in the repository.
+- `NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD` (and `NEO4J_DATABASE`) must be set there too for the live site to read
+  Neo4j Aura. Without them the engine uses `data/graph.json` (the dashboard then shows no data source).
 - After changing the planning model, raise `PLAN_VERSION` in `engine/app/service.py` so stored plans are not reused.
 
 ## Architecture

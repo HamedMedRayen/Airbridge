@@ -18,8 +18,18 @@ async function engine(route, options = {}) {
     headers: { "content-type": "application/json" },
     body: options.body ? JSON.stringify(options.body) : undefined,
   });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error(data.detail || `engine error ${res.status}`), { status: res.status });
+  const text = await res.text();
+  let data;
+  try { data = text ? JSON.parse(text) : {}; } catch { data = null; }
+  if (!res.ok || data === null) {
+    // Online the platform answers for the engine when it is cold, overloaded or too slow (HTML or plain text, not JSON).
+    const message = data?.detail
+      || (res.status === 504 || res.status === 408 ? "The planning engine took too long to answer. Please try again: the next try reuses its work."
+        : !res.ok ? `The planning engine answered with an error (${res.status}).`
+          : "The planning engine sent an unreadable answer.");
+    console.error(`engine ${route}: ${res.status} ${text.slice(0, 200)}`);
+    throw Object.assign(new Error(message), { status: res.ok ? 502 : res.status });
+  }
   return data;
 }
 
@@ -59,6 +69,7 @@ app.post("/api/plans", wrap(async (req, res) => res.json(await engine("/plans", 
 app.post("/api/plans/price", wrap(async (req, res) => res.json(await engine("/plans/price", { method: "POST", body: req.body }))));
 app.get("/api/plans/:id/versus-rule", wrap(async (req, res) => res.json(await engine(`/plans/${req.params.id}/versus-rule`))));
 app.get("/api/plans", wrap(async (_req, res) => res.json(await engine("/plans"))));
+app.get("/api/plans/:id", wrap(async (req, res) => res.json(await engine(`/plans/${encodeURIComponent(req.params.id)}`))));
 app.post("/api/routes/compare", wrap(async (req, res) => res.json(await engine("/routes/compare", { method: "POST", body: req.body }))));
 
 app.get("/api/analysts", (_req, res) =>
@@ -110,6 +121,9 @@ app.get("/api/analysts/facts/:plan_id", wrap(async (req, res) => {
     engine("/scenario"), engine(`/plans/${req.params.plan_id}`), engine(`/plans/${req.params.plan_id}/versus-rule`).catch(() => null)]);
   res.json(buildFacts(scenario, plan, baseline, versus));
 }));
+
+// Unknown API paths answer in JSON, so the dashboard can show the message instead of failing to read an HTML page.
+app.use("/api", (req, res) => res.status(404).json({ error: `No such API route: ${req.method} ${req.originalUrl}` }));
 
 const dist = path.join(ROOT, "web", "dist");
 if (fs.existsSync(dist)) {

@@ -2,8 +2,13 @@ async function call(path, body) {
   const res = await fetch(`/api${path}`, body ? {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
   } : undefined);
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  const data = await res.json().catch(() => null);
+  if (!res.ok || data === null) {
+    // The hosting platform may answer itself (HTML) when the API is starting up or too slow.
+    const slow = res.status === 504 || res.status === 408;
+    throw new Error(data?.error || (slow ? "The server took too long to answer (it may be starting up). Please try again."
+      : res.ok ? "The server sent an unreadable answer. Please try again." : `Request failed (${res.status})`));
+  }
   return data;
 }
 
