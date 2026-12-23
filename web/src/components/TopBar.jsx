@@ -51,7 +51,7 @@ export default function TopBar({ view, onHelp, onIris }) {
   const [theme, toggleTheme] = useTheme();
   const next = theme === "light" ? "dark" : "light";
   return (
-    <header className="topbar">
+    <header className="topbar ab-topbar">
       <a className="logo-pill" href="#overview" aria-label="AirBridge, mission overview">
         <img src={logoMark} alt="" className="logo-mark" width="63" height="30" /><img src={logoWordmark} alt="AirBridge" className="logo-word" width="93" height="20" />
       </a>

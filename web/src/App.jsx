@@ -16,6 +16,7 @@ import Iris from "./components/Iris.jsx";
 import HowToUse from "./components/HowToUse.jsx";
 import Methods from "./components/Methods.jsx";
 import Validation from "./components/Validation.jsx";
+import { ImpactBanner, OverviewBanner } from "./components/PageBanner.jsx";
 import { IrisIcon } from "./components/icons.jsx";
 import useAdvisor from "./hooks/useAdvisor.js";
 
@@ -27,7 +28,7 @@ function View({ id, view, children, className = "" }) {
 
 function ViewHead({ eyebrow, title, intro, children }) {
   return (
-    <div className="view-head">
+    <div className="view-head ab-viewhead">
       <div>
         <p className="eyebrow">{eyebrow}</p>
         <h2>{title}</h2>
@@ -165,6 +166,7 @@ export default function App() {
       <TopBar view={view} onHelp={() => setHelpOpen(true)} onIris={() => setIrisOpen(true)} />
       <div className="page">
         <View id="overview" view={view}>
+          <OverviewBanner />
           <HeroOverview scenario={scenario} map={map} plan={result?.plan} baseline={result?.baseline} rulePlan={versus?.rule} status={status} busy={busy}
             schedule={schedule} setSchedule={setSchedule} ruleReady={!!versus?.rule} onStart={() => goTo("mission")} />
           <footer className="foot">
@@ -241,6 +243,7 @@ export default function App() {
             </View>
 
             <View id="impact" view={view}>
+              <ImpactBanner />
               <ViewHead eyebrow="Impact" title="Compare two scenarios"
                 intro="Set up two versions of the mission, let the optimizer plan both, and see what changes for the people waiting for aid." />
               <Card id="impact" title="What if…?" className="impact-card">

@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 const SUGGESTIONS = [
   "What changed compared with the undisrupted plan, and why?",
   "Which aircraft is the bottleneck?",
@@ -8,6 +10,24 @@ const SUGGESTIONS = [
 export const IRIS_INTRO = "Hi, I'm IRIS. I explain the current relief plan in plain words. Every number I give comes straight from the planner; I never make decisions for you.";
 
 const initials = (name) => name.replace(/^(Col\.|Maj\.)\s/, "").split(" ").map((p) => p[0]).join("");
+// Portraits (AI-generated, fictional) shown in the existing round avatar slot, same size; initials if one fails to load.
+const PHOTOS = { morel: "helene-morel", chen: "lucas-chen", diallo: "awa-diallo" };
+
+function Avatar({ persona }) {
+  const [failed, setFailed] = useState(false);
+  const photo = !failed && PHOTOS[persona.id];
+  return (
+    <span className={`avatar ${photo ? "ab-avatar-photo" : ""}`} aria-hidden="true">
+      {photo ? (
+        <picture>
+          <source type="image/avif" srcSet={`/airbridge/advisors/${photo}-avatar.avif`} />
+          <img src={`/airbridge/advisors/${photo}-avatar.webp`} alt="" width="80" height="80" loading="lazy" decoding="async"
+            onError={() => setFailed(true)} />
+        </picture>
+      ) : initials(persona.name)}
+    </span>
+  );
+}
 
 // The three advisors. State lives in useAdvisor (App), so the page section and the IRIS bubble show one conversation.
 // variant "page": the original two-column layout. variant "iris": compact layout for the chat panel.
@@ -24,7 +44,7 @@ export default function Analysts({ analysts, advisor, variant = "page" }) {
         {analysts.map((a) => (
           <button key={a.id} type="button" role="tab" aria-selected={a.id === who} className={`persona ${a.id === who ? "on" : ""}`}
             onClick={() => setWho(a.id)} title={iris ? `${a.name}: ${a.role}` : undefined}>
-            <span className="avatar" aria-hidden="true">{initials(a.name)}</span>
+            <Avatar persona={a} />
             <span><strong>{a.name}</strong><small>{a.role}{iris ? "" : `. ${a.voice}`}</small></span>
           </button>
         ))}

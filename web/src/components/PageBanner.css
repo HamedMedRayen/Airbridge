@@ -1,0 +1,74 @@
+/* Presentation-only styles for the new banners and page headings (PageBanner.jsx, ViewHead in App.jsx, top bar
+   outer accent). Every selector is scoped to an ab- class, so no existing map, chart, table, card or control is
+   affected. Tokens apply to these new elements only; body typography is unchanged (Archivo, here condensed
+   through its existing width axis). */
+.ab-hero, .ab-strip, .ab-viewhead, .ab-topbar {
+  --ab-charcoal: #252b2e; --ab-midnight: #0b1420; --ab-sand: #d8d5c9;
+  --ab-olive: #626956; --ab-steel: #354b59; --ab-alert: #a85c42;
+}
+
+/* ---------- shared ---------- */
+.ab-kicker { display: inline-flex; align-items: center; gap: .55rem; margin: 0; font-stretch: 75%; font-weight: 650;
+  font-size: .78rem; letter-spacing: .2em; text-transform: uppercase; color: var(--ab-sand); }
+.ab-kicker::before { content: ""; width: 26px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--ab-olive), var(--ab-sand)); }
+.ab-credit { position: absolute; left: .9rem; bottom: .6rem; z-index: 2; margin: 0; font-size: .68rem; letter-spacing: .02em;
+  color: rgba(216, 213, 201, .72); text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+
+/* ---------- Overview banner ---------- */
+.ab-hero { position: relative; isolation: isolate; overflow: hidden; margin: 0 0 16px; border-radius: 22px;
+  height: clamp(230px, 27vw, 360px); background: var(--ab-midnight); border: 1px solid rgba(216, 213, 201, .14);
+  box-shadow: 0 18px 40px -24px rgba(0, 0, 0, .7); }
+.ab-hero-scenes, .ab-hero-scene, .ab-hero-shade { position: absolute; inset: 0; }
+.ab-hero-scene img { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 60% 50%; }
+.ab-hero-quake img { object-position: 50% 62%; }
+.ab-hero-lift img { object-position: 50% 22%; }
+.ab-hero-shade { z-index: 1; background:
+  linear-gradient(270deg, rgba(11, 20, 32, .88) 0%, rgba(11, 20, 32, .66) 34%, rgba(11, 20, 32, .12) 66%, rgba(11, 20, 32, .04) 100%),
+  linear-gradient(0deg, rgba(11, 20, 32, .55) 0%, rgba(11, 20, 32, 0) 45%),
+  linear-gradient(180deg, rgba(53, 75, 89, .25), rgba(98, 105, 86, .12)); }
+.ab-hero-copy { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: .55rem;
+  max-width: min(600px, 92%); margin-left: auto; padding: clamp(1.2rem, 3.4vw, 3rem); }
+.ab-hero-title { margin: 0; font-stretch: 72%; font-weight: 750; text-transform: uppercase; letter-spacing: .01em; line-height: .98;
+  font-size: clamp(1.6rem, 3.3vw, 2.9rem); color: #f3f1ea; text-shadow: 0 2px 18px rgba(0, 0, 0, .45); }
+.ab-hero-line { margin: 0; max-width: 46ch; font-size: clamp(.92rem, 1.2vw, 1.05rem); line-height: 1.45; color: rgba(243, 241, 234, .9); }
+
+/* one 22 s cycle: the damaged coast holds, crossfades to the airlift, which holds, then back; each scene pans slowly */
+@media (prefers-reduced-motion: no-preference) {
+  .ab-hero-lift { animation: ab-crossfade 22s ease-in-out infinite; }
+  .ab-hero-quake img { animation: ab-pan-quake 22s ease-in-out infinite; }
+  .ab-hero-lift img { animation: ab-pan-lift 22s ease-in-out infinite; }
+}
+@keyframes ab-crossfade { 0%, 38% { opacity: 0; } 50%, 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ab-pan-quake { 0% { transform: scale(1.04) translate3d(0, 0, 0); } 50% { transform: scale(1.12) translate3d(-1.5%, -1%, 0); } 100% { transform: scale(1.04) translate3d(0, 0, 0); } }
+@keyframes ab-pan-lift { 0%, 38% { transform: scale(1.1) translate3d(2%, 0, 0); } 100% { transform: scale(1.03) translate3d(-1%, -.5%, 0); } }
+@media (prefers-reduced-motion: reduce) { .ab-hero-lift { opacity: 1; } }
+
+/* ---------- Impact header strip ---------- */
+.ab-strip { position: relative; isolation: isolate; overflow: hidden; margin: 4px 0 2px; border-radius: 18px;
+  height: clamp(130px, 13vw, 180px); background: var(--ab-charcoal); border: 1px solid rgba(216, 213, 201, .14); }
+.ab-strip-scene, .ab-strip-shade { position: absolute; inset: 0; }
+.ab-strip-scene img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; display: block; }
+.ab-strip-shade { z-index: 1; background: linear-gradient(90deg, rgba(37, 43, 46, .9) 0%, rgba(37, 43, 46, .55) 40%, rgba(37, 43, 46, .05) 75%); }
+.ab-strip .ab-credit { left: auto; right: .9rem; }
+.ab-strip-label { position: relative; z-index: 2; height: 100%; margin: 0; display: flex; flex-direction: column; justify-content: center; gap: .45rem;
+  max-width: min(520px, 88%); padding: 0 clamp(1.1rem, 3vw, 2.4rem); font-stretch: 78%; font-weight: 650; text-transform: uppercase;
+  font-size: clamp(1.05rem, 1.7vw, 1.45rem); line-height: 1.1; letter-spacing: .02em; color: #f3f1ea; }
+
+/* ---------- page headings (ViewHead) and top bar outer accent ---------- */
+.ab-viewhead .eyebrow { display: inline-flex; align-items: center; gap: .5rem; font-stretch: 75%; font-weight: 650; letter-spacing: .2em; }
+.ab-viewhead .eyebrow::before { content: ""; width: 22px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--ab-olive), var(--ab-sand)); }
+.ab-viewhead h2 { font-stretch: 82%; font-weight: 700; }
+.topbar.ab-topbar { box-shadow: var(--shadow-soft), inset 0 -1px 0 rgba(216, 213, 201, .12), inset 0 1px 0 rgba(98, 105, 86, .18); }
+[data-theme="light"] .ab-viewhead .eyebrow::before { background: linear-gradient(90deg, var(--ab-olive), var(--ab-steel)); }
+[data-theme="light"] .topbar.ab-topbar { box-shadow: var(--shadow-soft), inset 0 -1px 0 rgba(98, 105, 86, .22); }
+
+/* advisors: the portrait fills the existing round avatar slot; its size is unchanged */
+.avatar.ab-avatar-photo { overflow: hidden; }
+.ab-avatar-photo picture { display: contents; }
+.ab-avatar-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* small screens: the copy takes the full width; the shade covers the whole banner */
+@media (max-width: 720px) {
+  .ab-hero-copy { max-width: 100%; margin-left: 0; }
+  .ab-hero-shade { background: linear-gradient(0deg, rgba(11, 20, 32, .9) 0%, rgba(11, 20, 32, .55) 60%, rgba(11, 20, 32, .25) 100%); }
+}
