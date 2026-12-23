@@ -60,9 +60,11 @@ export default function MapView({ map, scenario, plan, events, labRoute, weather
   const routes = {};
   for (const s of plan?.sorties || []) {
     const k = `${s.tail}-${s.dest}`;
-    routes[k] ??= { tail: s.tail, dest: s.dest, coords: s.out_path, tonnes: 0, sorties: 0, refuel: s.refuel_at };
+    routes[k] ??= { tail: s.tail, dest: s.dest, coords: s.out_path, back: s.back_path, tonnes: 0, sorties: 0, refuel: s.refuel_at };
     routes[k].tonnes += s.tonnes; routes[k].sorties += 1;
   }
+  const refuels = {}; // fuel base -> flights that stop there on the way back
+  for (const s of plan?.sorties || []) if (s.refuel_at) refuels[s.refuel_at] = (refuels[s.refuel_at] || 0) + 1;
   const line = (coords) => path({ type: "LineString", coordinates: coords });
   const fields = scenario.airfields;
   const names = useMemo(() => fieldNames(scenario), [scenario]);
@@ -113,6 +115,11 @@ export default function MapView({ map, scenario, plan, events, labRoute, weather
                 stroke={TAIL_COLORS[r.tail]} strokeWidth={1.5 + Math.sqrt(r.tonnes) / 3}
                 onMouseEnter={() => setHover({ kind: "route", ...r })} onMouseLeave={() => setHover(null)} />
             ))}
+            {/* return legs through a refuelling stop (Sigonella, Malta, Athens, Chania), dashed */}
+            {Object.values(routes).filter((r) => r.refuel && r.back?.length).map((r) => (
+              <path key={`${r.tail}-${r.dest}-back`} d={line(r.back)} className="route-back" stroke={TAIL_COLORS[r.tail]}
+                onMouseEnter={() => setHover({ kind: "route", ...r })} onMouseLeave={() => setHover(null)} />
+            ))}
           </g>
           {!reduced && <Flights key={`f-${plan?.id}-${W}x${H}`} routes={Object.values(routes)} line={line} />}
           {labRoute && <path d={line(labRoute)} className="lab-route" />}
@@ -154,12 +161,17 @@ export default function MapView({ map, scenario, plan, events, labRoute, weather
                 <span>Weather: {riskLabel(weather.fields[hover.a.id].risk)} ({weather.fields[hover.a.id].risk.toFixed(2)}, {weather.fields[hover.a.id].cause})</span>
               )}
               {hover.need ? <span>{fmt(hover.got)} of {fmt(hover.need)} t delivered</span> : <span>{hover.a.role === "depot" ? "Supply depot" : "Refuelling & support base"}</span>}
+              {hover.a.role === "support" && (
+                <span>{refuels[hover.a.id]
+                  ? `Refuel stop for ${refuels[hover.a.id]} flight${refuels[hover.a.id] > 1 ? "s" : ""} in this plan (dashed return routes)`
+                  : "Not used in this plan: no flight needs to stop here to get home or to carry more"}</span>
+              )}
             </>
           ) : (
             <>
               <strong>{hover.tail} → {names[hover.dest]} ({hover.dest})</strong>
               <span>{hover.sorties} round-trip flight{hover.sorties > 1 ? "s" : ""} · {fmt(hover.tonnes)} t carried</span>
-              {hover.refuel && <span>Refuels at {names[hover.refuel]} ({hover.refuel}) on return</span>}
+              {hover.refuel && <span>Refuels at {names[hover.refuel]} ({hover.refuel}) on return (dashed line)</span>}
             </>
           )}
         </div>
@@ -169,6 +181,7 @@ export default function MapView({ map, scenario, plan, events, labRoute, weather
         {Object.entries(TAIL_COLORS).map(([t, c]) => <span key={t}><i style={{ background: c }} />{t}</span>)}
         <span><i className="key-need" />Aid needed (filled = delivered)</span>
         <span><i className="key-depot" />Supply / fuel base</span>
+        <span><i className="key-back" />Return via refuel stop</span>
         <span><i className="key-hazard" />Blocked area</span>
         <span><i className="key-risk" />Rough weather (calm to severe)</span>
         <label className="risk-toggle"><input type="checkbox" checked={showRisk} onChange={(e) => setShowRisk(e.target.checked)} /> Show weather overlay</label>

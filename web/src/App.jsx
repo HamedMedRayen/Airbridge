@@ -14,6 +14,7 @@ import RuleComparison from "./components/RuleComparison.jsx";
 import GraphExplorer from "./components/GraphExplorer.jsx";
 import Iris from "./components/Iris.jsx";
 import HowToUse from "./components/HowToUse.jsx";
+import Methods from "./components/Methods.jsx";
 import { IrisIcon } from "./components/icons.jsx";
 import useAdvisor from "./hooks/useAdvisor.js";
 
@@ -60,6 +61,25 @@ function statusText(applied) {
     applied.arrive && `To ${countryLabel(applied.arrive)}`,
     `Safety: ${RISK_LABELS[applied.risk] || applied.risk}`,
   ].filter(Boolean).join(" · ");
+}
+
+// What actually differs between the two schedules, so switching the toggle never looks like it did nothing.
+function ScheduleDiff({ plan, rule }) {
+  if (!rule) return null;
+  const key = (s) => `${s.tail}|${s.dest}|${s.start_h}`;
+  const ruleKeys = new Set(rule.sorties.map(key));
+  const moved = plan.sorties.filter((s) => !s.frozen && !ruleKeys.has(key(s))).length;
+  const a = plan.metrics, b = rule.metrics;
+  const sign = (d, unit) => `${d > 0 ? "+" : d < 0 ? "−" : "±"}${fmt(Math.abs(d))}${unit}`;
+  return (
+    <p className="small muted schedule-diff">
+      {moved === 0 && a.score === b.score
+        ? "Smart plan and manual rule give the same schedule here: so few flights are possible that both methods take the same decisions."
+        : <>Smart plan vs. manual rule: {moved} of {plan.sorties.filter((s) => !s.frozen).length} flights differ (destination or time) ·
+          {" "}{sign(a.delivered_t - b.delivered_t, " t")} delivered · {sign(a.medical_t - b.medical_t, " t")} medical ·
+          {" "}{sign(a.score - b.score, "")} priority points. Use the toggle above to see each schedule.</>}
+    </p>
+  );
 }
 
 function Card({ id, eyebrow, title, intro, children, className = "", head }) {
@@ -144,7 +164,7 @@ export default function App() {
       <TopBar view={view} onHelp={() => setHelpOpen(true)} onIris={() => setIrisOpen(true)} />
       <div className="page">
         <View id="overview" view={view}>
-          <HeroOverview scenario={scenario} map={map} plan={result?.plan} baseline={result?.baseline} status={status} busy={busy}
+          <HeroOverview scenario={scenario} map={map} plan={result?.plan} baseline={result?.baseline} rulePlan={versus?.rule} status={status} busy={busy}
             schedule={schedule} setSchedule={setSchedule} ruleReady={!!versus?.rule} onStart={() => goTo("mission")} />
           <footer className="foot">
             Fictional exercise for an operations research course. Airfields and runways from OurAirports, borders from Natural Earth,
@@ -190,7 +210,7 @@ export default function App() {
                     arriveCountry={arriveCountry} setArriveCountry={setArriveCountry} />
                 </section>
                 <section id="results" className="glass-panel panel-right" aria-label="Results of the current plan">
-                  <Kpis plan={result.plan} baseline={result.baseline} scenario={scenario} />
+                  <Kpis plan={result.plan} baseline={result.baseline} scenario={scenario} riskCost={riskCost} />
                 </section>
               </div>
             )}
@@ -215,6 +235,7 @@ export default function App() {
                 }>
                 <Timeline plan={schedule === "rule" && versus?.rule ? { ...versus.rule, id: "rule" } : result.plan} scenario={scenario}
                   nowHours={result.plan.now_hours} hasEvents={result.plan.events.length > 0} />
+                <ScheduleDiff plan={result.plan} rule={versus?.rule} />
               </Card>
             </View>
 
@@ -242,6 +263,10 @@ export default function App() {
                   <RouteLab scenario={scenario} events={selected} risk={risk} onRoute={setLabRoute} />
                 </Card>
               </div>
+              <Card id="methods" title="How every number is calculated"
+                intro="The equations behind the weather score, the routes, the missions, the solver and each result figure, with the values used in this scenario.">
+                <Methods scenario={scenario} />
+              </Card>
             </View>
 
             <View id="advisors" view={view}>

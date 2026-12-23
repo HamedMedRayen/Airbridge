@@ -30,6 +30,8 @@ export default function WeatherPanel({ rows, weather, scenario, active }) {
             <p className="small muted wx-note">
               Switching from “{RISK_LABELS.off}” to “{RISK_LABELS.cautious}” trades {fmt(rows[0].delivered_t - rows[2].delivered_t)} t of aid
               (including {fmt(rows[0].medical_t - rows[2].medical_t)} t of medical supplies) to avoid {fmt(rows[0].risky_km - rows[2].risky_km)} km of rough-weather flying.
+              {rows[1].delivered_t === rows[2].delivered_t && rows[1].risky_km === rows[2].risky_km &&
+                <> Today “{RISK_LABELS.balanced}” and “{RISK_LABELS.cautious}” give the same plan: the airfields and legs above the stricter limits are already above the Balanced ones too (see the table), so tightening the level removes nothing more.</>}
             </p>
           </>
         )}

@@ -252,7 +252,7 @@ export default function GraphExplorer() {
   const activeGroups = useMemo(() => [...new Set((data?.nodes || []).map((n) => n.group))], [data]);
 
   if (error) return <p className="error">{error}</p>;
-  if (!data) return <p className="muted">Loading knowledge graph from Neo4j…</p>;
+  if (!data) return <p className="muted">Loading the knowledge graph…</p>;
 
   return (
     <div className="bloom">
@@ -261,6 +261,11 @@ export default function GraphExplorer() {
           <span className="bloom-kicker">KNOWLEDGE GRAPH</span>
           <h3>Neo4j Bloom explorer</h3>
           <p className="muted small">Drag to pan, scroll to zoom, drag nodes to rearrange, or double-click any node to focus its neighborhood.</p>
+          <p className="muted small">
+            This is the fixed knowledge base the planner reads (airfields, aircraft, cargo, possible problems); it does not
+            change with the Mission choices. The routes and flights computed from it are on the Mission map.
+            {" "}REFUELS and DIRECT_LEG link the fuel bases (Sigonella, Malta, Athens, Chania) to the aircraft and airfields.
+          </p>
         </div>
         <div className="bloom-toggles">
           <button type="button" className={`bloom-pill ${showLabels ? "on" : ""}`} onClick={() => setShowLabels((v) => !v)}>

@@ -221,4 +221,33 @@ describe("AirBridge dashboard", () => {
     expect(stage.querySelectorAll(".flights .flight-plane").length).toBeGreaterThan(0);
     expect(stage.querySelectorAll(".field .pulse").length).toBeGreaterThan(0);
   });
+  it("the hero toggle switches the tiles to the manual rule, compared with the smart plan", async () => {
+    await renderApp();
+    await waitFor(() => expect(screen.getAllByLabelText("Manual rule")[0].disabled).toBe(false));
+    fireEvent.click(screen.getAllByLabelText("Manual rule")[0]);
+    const tiles = [...document.querySelectorAll(".hero-tile")].map((t) => t.textContent);
+    expect(tiles[0]).toContain("vs smart plan");
+    expect(tiles[3]).toContain("Priority score");
+    expect(tiles[3]).toContain("3,148");
+    expect(document.querySelector(".schedule-diff").textContent).toContain("Smart plan vs. manual rule");
+  });
+
+  it("the start-time slider is off on a normal day and explains why", async () => {
+    await renderApp();
+    await go("mission");
+    const planner = within(document.getElementById("planner"));
+    expect(planner.getByRole("slider").disabled).toBe(true);
+    expect(document.getElementById("planner").textContent).toContain("Only used when a problem is selected");
+    fireEvent.click(planner.getByText("Runway hit"));
+    expect(planner.getByRole("slider").disabled).toBe(false);
+  });
+
+  it("explains the routes, the rough-weather figures and the method", async () => {
+    await renderApp();
+    const results = document.getElementById("results").textContent;
+    for (const t of ["Why these routes?", "Fuel bases:", "Sigonella", "Malta", "Normal day: Speed first"]) expect(results, t).toContain(t);
+    expect(document.querySelectorAll(".route-back").length).toBeGreaterThan(0); // returns via Chania are drawn
+    const methods = document.getElementById("methods").textContent;
+    for (const t of ["Weather score", "Dijkstra", "payload-range", "CP-SAT", "Priority score", "Manual rule"]) expect(methods, t).toContain(t);
+  });
 });

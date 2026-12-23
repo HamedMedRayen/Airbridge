@@ -126,6 +126,9 @@ Closing an airspace or adding a storm removes every leg that crosses it.
    difference from the undisrupted plan is its price. The prices do not simply add up,
    which is worth discussing.
 
+The dashboard has the full set of equations, with this scenario's values, under **Lab → How every number is
+calculated** (`web/src/components/Methods.jsx`).
+
 ## The analysts
 
 The LLM never decides anything. Node computes a fact sheet from the plan

@@ -34,6 +34,7 @@ export default function HowToUse({ open, onClose }) {
             {Object.entries(GLOSSARY).map(([k, v]) => { const [term, ...rest] = v.split(": "); return <div key={k}><dt>{term}</dt><dd>{rest.join(": ").replace(/^./, (c) => c.toUpperCase())}</dd></div>; })}
           </dl>
         </details>
+        <p className="small muted">The equations behind every figure are in <strong>Lab → How every number is calculated</strong>.</p>
         <div className="modal-foot"><button type="button" className="primary" onClick={onClose}>Got it</button></div>
       </div>
     </div>

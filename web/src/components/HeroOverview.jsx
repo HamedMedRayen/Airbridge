@@ -65,18 +65,23 @@ function Tile({ label, value, children, tip, index }) {
   );
 }
 
-export default function HeroOverview({ scenario, map, plan, baseline, status, busy, schedule, setSchedule, ruleReady, onStart }) {
+export default function HeroOverview({ scenario, map, plan, baseline, rulePlan, status, busy, schedule, setSchedule, ruleReady, onStart }) {
   const needed = scenario ? scenario.needs.reduce((s, n) => s + n.tonnes, 0) : null;
   const relief = scenario ? new Set(scenario.needs.map((n) => n.airfield)).size : null;
-  const m = plan?.metrics, b = baseline?.metrics;
-  const isBase = plan && baseline && plan.id === baseline.id;
+  // The toggle picks whose numbers the tiles show. The manual rule is compared with the smart plan on the same scenario.
+  const showRule = schedule === "rule" && !!rulePlan && !!plan;
+  const shown = showRule ? rulePlan : plan;
+  const m = shown?.metrics, b = showRule ? plan.metrics : baseline?.metrics;
+  const isBase = !showRule && plan && baseline && plan.id === baseline.id;
+  const label = showRule ? "smart plan" : "normal day";
   const normal = <span className="delta same">normal day (reference)</span>;
+  const change = (now, base) => (isBase ? normal : <Delta now={now} base={base} label={label} />);
 
   return (
     <section className={`hero ${HAS_PHOTO ? "has-photo" : ""} ${HAS_VIDEO ? "has-video" : ""}`} id="top" aria-labelledby="hero-title"
       style={HAS_PHOTO ? { backgroundImage: "var(--hero-shade), url(/images/hero.jpg)" } : undefined}>
       {HAS_VIDEO && <HeroBackdrop />}
-      {map && scenario && <HeroRadar map={map} scenario={scenario} plan={plan} />}
+      {map && scenario && <HeroRadar map={map} scenario={scenario} plan={shown} />}
       {!HAS_VIDEO && <HeroFlight />}
       <div className="hero-inner">
         <div className="hero-copy">
@@ -99,25 +104,39 @@ export default function HeroOverview({ scenario, map, plan, baseline, status, bu
           </p>
           <p className="hero-live" aria-live="polite">
             <span className={`live-dot ${busy === "plan" ? "busy" : ""}`} aria-hidden="true" />
-            {busy === "plan" ? "Updating the plan…" : plan ? <>Live plan: {status} · {m.sorties} round-trip flights</> : "Building the first plan…"}
+            {busy === "plan" ? "Updating the plan…" : plan ? <>{showRule ? "Manual rule" : "Live plan"}: {status} · {m.sorties} round-trip flights</> : "Building the first plan…"}
           </p>
+          {showRule && (
+            <p className="hero-need small">
+              Showing the manual rule (next free aircraft to the most urgent need) on the same scenario. Changes are against the smart plan:
+              {" "}{plan.metrics.score === rulePlan.metrics.score && plan.metrics.delivered_t === rulePlan.metrics.delivered_t
+                ? "here both reach the same result, because so few flights are possible that there is nothing left to optimise."
+                : `the smart plan scores ${fmt(plan.metrics.score - rulePlan.metrics.score)} priority points more.`}
+            </p>
+          )}
           <button type="button" className="primary hero-cta" onClick={onStart}>Start planning</button>
         </div>
 
         <div className="hero-tiles" aria-label="Key results of the current plan">
           <Tile index={0} label="Aid delivered in 48 h" value={m ? `${fmt(m.coverage_pct, 0)}%` : "–"}>
-            {m && (isBase ? normal : <Delta now={m.delivered_t} base={b.delivered_t} />)}
+            {m && change(m.delivered_t, b.delivered_t)}
           </Tile>
           <Tile index={1} label="Medical aid" value={m ? `${fmt(m.medical_t)} / ${fmt(m.medical_needed_t)} t` : "–"}>
-            {m && (isBase ? normal : <Delta now={m.medical_t} base={b.medical_t} />)}
+            {m && change(m.medical_t, b.medical_t)}
           </Tile>
           <Tile index={2} label="Delivered on Day 1" value={m ? `${fmt(m.delivered_day1_t)} t` : "–"}>
-            {m && (isBase ? normal : <Delta now={m.delivered_day1_t} base={b.delivered_day1_t} />)}
+            {m && change(m.delivered_day1_t, b.delivered_day1_t)}
           </Tile>
-          <Tile index={3} label="Plan quality" tip={<InfoTip term="quality" label="plan quality" />}
-            value={plan ? (plan.solver.status === "optimal" ? "Best" : `≤ ${plan.solver.gap_pct}%`) : "–"}>
-            {plan && <span className="delta same">{plan.solver.status === "optimal" ? "best possible solution found" : "from the theoretical best"} ({plan.solver.seconds} s)</span>}
-          </Tile>
+          {showRule ? (
+            <Tile index={3} label="Priority score" tip={<InfoTip term="priority" label="priority score" />} value={fmt(m.score)}>
+              <Delta now={m.score} base={b.score} unit="pts" label="smart plan" />
+            </Tile>
+          ) : (
+            <Tile index={3} label="Plan quality" tip={<InfoTip term="quality" label="plan quality" />}
+              value={plan ? (plan.solver.status === "optimal" ? "Best" : `≤ ${plan.solver.gap_pct}%`) : "–"}>
+              {plan && <span className="delta same">{plan.solver.status === "optimal" ? "best possible solution found" : "from the theoretical best"} ({plan.solver.seconds} s)</span>}
+            </Tile>
+          )}
         </div>
       </div>
     </section>

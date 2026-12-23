@@ -78,10 +78,15 @@ export default function Disruptions({
           </li>
         ))}
       </ul>
-      <label className="slider">
-        <span>When does it start? <strong>{clockLong(nowHours)}</strong></span>
-        <input type="range" min="0" max="36" step="1" value={nowHours} onChange={(e) => setNowHours(Number(e.target.value))} />
-        <small className="muted">Flights already underway before this time stay unchanged.</small>
+      <label className={`slider ${selected.length ? "" : "off"}`}>
+        <span>When does it start? <strong>{selected.length ? clockLong(nowHours) : "no problem selected"}</strong></span>
+        <input type="range" min="0" max="36" step="1" value={nowHours} disabled={!selected.length}
+          onChange={(e) => setNowHours(Number(e.target.value))} />
+        <small className="muted">
+          {selected.length
+            ? "Flights that started before this time are kept as flown; only the rest is replanned. Later means more flights already done before the problem hits. Click “Apply” to see the effect."
+            : "Only used when a problem is selected: a normal day is always planned from Day 1, 00:00."}
+        </small>
       </label>
       <div className="actions">
         <button type="button" className={`primary ${dirty && !busy ? "dirty" : ""}`} onClick={onReplan} disabled={busy}>

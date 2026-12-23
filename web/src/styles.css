@@ -313,6 +313,8 @@ button.with-icon { display: inline-flex; align-items: center; gap: .5rem; }
 .event.on { border-color: var(--sand); background: rgba(var(--sand-rgb), 0.05); } .event.on .event-icon { color: var(--sand); }
 .slider { display: grid; gap: .4rem; margin: 1.1rem 0 .9rem; font-size: .88rem; }
 .slider input { accent-color: var(--taupe); }
+.slider.off input { opacity: .45; cursor: not-allowed; }
+.slider.off strong { color: var(--text-faint); font-weight: 500; }
 .actions { display: grid; gap: .5rem; }
 .notice { color: var(--sand); margin: .7rem 0 0; }
 .presets { display: flex; flex-wrap: wrap; gap: .35rem; margin: .35rem 0 .75rem; }
@@ -633,3 +635,19 @@ button.with-icon { display: inline-flex; align-items: center; gap: .5rem; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Explanations added next to the results: per-level figures, route reasons, schedule differences, the method. */
+.by-level { display: block; margin-top: .2rem; font-size: .72rem; line-height: 1.35; }
+.by-level .on { color: var(--text); font-weight: 600; }
+.route-notes { margin: .9rem 0; padding-top: .8rem; border-top: 1px solid var(--line); }
+.route-notes summary { cursor: pointer; }
+.route-notes ul { margin: .4rem 0; padding-left: 1.1rem; display: grid; gap: .3rem; }
+.route-notes li.short strong { color: var(--bad); }
+.schedule-diff { margin: .8rem 0 0; }
+.methods h3 { margin: 1.2rem 0 .4rem; font-size: 1rem; }
+.methods .formula { display: block; margin: .45rem 0; padding: .55rem .75rem; border-left: 2px solid var(--line); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .82rem; white-space: pre-wrap; overflow-x: auto; }
+.methods table { margin: .5rem 0; }
+.methods p, .methods li { line-height: 1.5; }
+.route-back { fill: none; stroke-width: 1.4; stroke-dasharray: 5 5; stroke-linecap: round; opacity: .75; }
+.route-back:hover { opacity: 1; }
+.legend .key-back { height: 0; width: 16px; border-radius: 0; background: none; border-top: 2px dashed var(--paper); }
