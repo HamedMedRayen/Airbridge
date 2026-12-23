@@ -1,58 +1,12 @@
-import { useEffect, useRef } from "react";
 import { fmt } from "../api.js";
 import Delta from "./Delta.jsx";
 import InfoTip from "./InfoTip.jsx";
 import HeroRadar from "./HeroRadar.jsx";
-import HeroBackdrop from "./HeroBackdrop.jsx";
-import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion.js";
+import { HeroScenes } from "./PageBanner.jsx";
 import Roll from "./Roll.jsx";
 
-// Set in vite.config.js (checked at dev-server start / build): the flight video wins over the photo.
-const HAS_VIDEO = typeof __HERO_VIDEO__ !== "undefined" && __HERO_VIDEO__;
-const HAS_PHOTO = !HAS_VIDEO && typeof __HERO_IMAGE__ !== "undefined" && __HERO_IMAGE__;
-
-const ROUTE = "M-60 130 C 300 30, 700 150, 1000 105 S 1350 25, 1500 70";
-const TRAILS = [[0.22, 0.12], [0.12, 0.22], [0.05, 0.45]]; // [length as share of the path, opacity]
-const LOOP = "10s";
-
-// One small aircraft gliding along a dashed curve with a fading trail. Pure SVG (SMIL), transform-only,
-// absolutely positioned (no layout shift), paused while the hero is off screen, static when reduced motion is on.
-function HeroFlight() {
-  const reduced = usePrefersReducedMotion();
-  const svg = useRef(null);
-  useEffect(() => {
-    const el = svg.current;
-    if (!el || reduced || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => { e.isIntersecting ? el.unpauseAnimations?.() : el.pauseAnimations?.(); });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [reduced]);
-  const STILL = 0.62;
-  const fade = reduced ? null : <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.06;0.9;1" dur={LOOP} repeatCount="indefinite" />;
-
-  return (
-    <svg ref={svg} className="hero-flight" viewBox="0 0 1440 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-      <path d={ROUTE} className="flight-path" />
-      <g className="flight-trail">
-        {fade}
-        {TRAILS.map(([len, op]) => (
-          <path key={len} d={ROUTE} pathLength="1" strokeDasharray={`${len} 2`} strokeOpacity={op}
-            strokeDashoffset={reduced ? len - STILL : len}>
-            {!reduced && <animate attributeName="stroke-dashoffset" from={len} to={len - 1} dur={LOOP} repeatCount="indefinite" />}
-          </path>
-        ))}
-      </g>
-      <g className="flight-plane">
-        {fade}
-        <path d="M22 0 15 -2.4H5L-4 -17h-5.5l4 14.6h-8.5L-18 -8h-3.4l2 8-2 8h3.4l4-5.6h8.5L-9.5 17H-4L5 2.4h10z" />
-        {reduced
-          ? <animateMotion dur="1s" keyPoints={`${STILL};${STILL}`} keyTimes="0;1" calcMode="linear" rotate="auto" fill="freeze"><mpath href="#hero-route" /></animateMotion>
-          : <animateMotion dur={LOOP} repeatCount="indefinite" rotate="auto"><mpath href="#hero-route" /></animateMotion>}
-      </g>
-      <path id="hero-route" d={ROUTE} fill="none" stroke="none" />
-    </svg>
-  );
-}
+// The backdrop is the earthquake-to-airlift crossfade (PageBanner.jsx). The older flight video (HeroBackdrop.jsx)
+// and the drawn plane are no longer shown, so the page has a single hero with a single aircraft.
 
 // The value rolls like a departure board when it changes; screen readers only get the final value.
 function Tile({ label, value, children, tip, index }) {
@@ -78,14 +32,12 @@ export default function HeroOverview({ scenario, map, plan, baseline, rulePlan, 
   const change = (now, base) => (isBase ? normal : <Delta now={now} base={base} label={label} />);
 
   return (
-    <section className={`hero ${HAS_PHOTO ? "has-photo" : ""} ${HAS_VIDEO ? "has-video" : ""}`} id="top" aria-labelledby="hero-title"
-      style={HAS_PHOTO ? { backgroundImage: "var(--hero-shade), url(/images/hero.jpg)" } : undefined}>
-      {HAS_VIDEO && <HeroBackdrop />}
+    <section className="hero has-scenes" id="top" aria-labelledby="hero-title">
+      <HeroScenes />
       {map && scenario && <HeroRadar map={map} scenario={scenario} plan={shown} />}
-      {!HAS_VIDEO && <HeroFlight />}
       <div className="hero-inner">
         <div className="hero-copy">
-          <p className="kicker">Exercise Phoenix Bridge · earthquake relief in southern Greece</p>
+          <p className="kicker ab-kicker">Exercise Phoenix Bridge · earthquake relief in southern Greece</p>
           <div className="hero-title-row">
             <h1 id="hero-title">Mission Overview</h1>
             <div className="segmented hero-seg" role="radiogroup" aria-label="Flight schedule shows">

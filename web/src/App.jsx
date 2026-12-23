@@ -16,7 +16,7 @@ import Iris from "./components/Iris.jsx";
 import HowToUse from "./components/HowToUse.jsx";
 import Methods from "./components/Methods.jsx";
 import Validation from "./components/Validation.jsx";
-import { ImpactBanner, OverviewBanner } from "./components/PageBanner.jsx";
+import { ImpactBanner } from "./components/PageBanner.jsx";
 import { IrisIcon } from "./components/icons.jsx";
 import useAdvisor from "./hooks/useAdvisor.js";
 
@@ -166,7 +166,6 @@ export default function App() {
       <TopBar view={view} onHelp={() => setHelpOpen(true)} onIris={() => setIrisOpen(true)} />
       <div className="page">
         <View id="overview" view={view}>
-          <OverviewBanner />
           <HeroOverview scenario={scenario} map={map} plan={result?.plan} baseline={result?.baseline} rulePlan={versus?.rule} status={status} busy={busy}
             schedule={schedule} setSchedule={setSchedule} ruleReady={!!versus?.rule} onStart={() => goTo("mission")} />
           <footer className="foot">
