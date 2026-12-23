@@ -1,0 +1,829 @@
+{
+ "generated": "2026-12-23 15:13 UTC",
+ "solver_seconds": 8.0,
+ "start_hour": 6.0,
+ "fixed": {
+  "weather": "fixed exercise weather",
+  "weather_source": "exercise weather picture (forecast unreachable)",
+  "live": false,
+  "graph": {
+   "airfields": 12,
+   "relief_airfields": 5,
+   "waypoints": 544,
+   "vertices": 556,
+   "legs": 4071,
+   "airspaces": 30,
+   "aircraft": 4,
+   "demand_t": 523,
+   "horizon_h": 48
+  },
+  "scenarios": [
+   {
+    "scenario": "Normal day",
+    "events": [],
+    "cpsat_t": 498,
+    "greedy_t": 438,
+    "gain_t": 60,
+    "gain_pct": 13.7,
+    "needed_t": 523,
+    "coverage_pct": 95.2,
+    "medical_t": 88,
+    "medical_needed_t": 88,
+    "greedy_medical_t": 83,
+    "score": 3312,
+    "greedy_score": 3148,
+    "score_gain_pct": 5.2,
+    "gap_pct": 7.6,
+    "status": "feasible",
+    "sorties": 25,
+    "greedy_sorties": 23,
+    "day1_t": 264,
+    "fuel_per_t": 0.455,
+    "refuel_stops": 3,
+    "lost_vs_normal_t": 0
+   },
+   {
+    "scenario": "ATLAS-02 down",
+    "events": [
+     "atlas02_down"
+    ],
+    "cpsat_t": 395,
+    "greedy_t": 325,
+    "gain_t": 70,
+    "gain_pct": 21.5,
+    "needed_t": 523,
+    "coverage_pct": 75.5,
+    "medical_t": 88,
+    "medical_needed_t": 88,
+    "greedy_medical_t": 88,
+    "score": 2986,
+    "greedy_score": 2635,
+    "score_gain_pct": 13.3,
+    "gap_pct": 0.0,
+    "status": "optimal",
+    "sorties": 21,
+    "greedy_sorties": 19,
+    "day1_t": 240,
+    "fuel_per_t": 0.402,
+    "refuel_stops": 2,
+    "lost_vs_normal_t": -103
+   },
+   {
+    "scenario": "Medical surge",
+    "events": [
+     "crete_medical"
+    ],
+    "cpsat_t": 498,
+    "greedy_t": 376,
+    "gain_t": 122,
+    "gain_pct": 32.4,
+    "needed_t": 543,
+    "coverage_pct": 91.7,
+    "medical_t": 107,
+    "medical_needed_t": 108,
+    "greedy_medical_t": 108,
+    "score": 3396,
+    "greedy_score": 2986,
+    "score_gain_pct": 13.7,
+    "gap_pct": 12.7,
+    "status": "feasible",
+    "sorties": 24,
+    "greedy_sorties": 20,
+    "day1_t": 264,
+    "fuel_per_t": 0.453,
+    "refuel_stops": 3,
+    "lost_vs_normal_t": 0
+   },
+   {
+    "scenario": "Ionian storm",
+    "events": [
+     "ionian_storm"
+    ],
+    "cpsat_t": 436,
+    "greedy_t": 343,
+    "gain_t": 93,
+    "gain_pct": 27.1,
+    "needed_t": 523,
+    "coverage_pct": 83.4,
+    "medical_t": 88,
+    "medical_needed_t": 88,
+    "greedy_medical_t": 88,
+    "score": 3171,
+    "greedy_score": 2732,
+    "score_gain_pct": 16.1,
+    "gap_pct": 11.3,
+    "status": "feasible",
+    "sorties": 22,
+    "greedy_sorties": 19,
+    "day1_t": 277,
+    "fuel_per_t": 0.421,
+    "refuel_stops": 4,
+    "lost_vs_normal_t": -62
+   },
+   {
+    "scenario": "Italy airspace",
+    "events": [
+     "italy_airspace"
+    ],
+    "cpsat_t": 436,
+    "greedy_t": 362,
+    "gain_t": 74,
+    "gain_pct": 20.4,
+    "needed_t": 523,
+    "coverage_pct": 83.4,
+    "medical_t": 88,
+    "medical_needed_t": 88,
+    "greedy_medical_t": 88,
+    "score": 3169,
+    "greedy_score": 2787,
+    "score_gain_pct": 13.7,
+    "gap_pct": 9.6,
+    "status": "feasible",
+    "sorties": 22,
+    "greedy_sorties": 20,
+    "day1_t": 277,
+    "fuel_per_t": 0.436,
+    "refuel_stops": 4,
+    "lost_vs_normal_t": -62
+   },
+   {
+    "scenario": "Kalamata runway",
+    "events": [
+     "runway_kalamata"
+    ],
+    "cpsat_t": 436,
+    "greedy_t": 397,
+    "gain_t": 39,
+    "gain_pct": 9.8,
+    "needed_t": 523,
+    "coverage_pct": 83.4,
+    "medical_t": 88,
+    "medical_needed_t": 88,
+    "greedy_medical_t": 88,
+    "score": 3129,
+    "greedy_score": 2953,
+    "score_gain_pct": 6.0,
+    "gap_pct": 0.3,
+    "status": "feasible",
+    "sorties": 22,
+    "greedy_sorties": 21,
+    "day1_t": 277,
+    "fuel_per_t": 0.423,
+    "refuel_stops": 4,
+    "lost_vs_normal_t": -62
+   },
+   {
+    "scenario": "All 5 problems",
+    "events": [
+     "atlas02_down",
+     "crete_medical",
+     "ionian_storm",
+     "italy_airspace",
+     "runway_kalamata"
+    ],
+    "cpsat_t": 325,
+    "greedy_t": 325,
+    "gain_t": 0,
+    "gain_pct": 0.0,
+    "needed_t": 543,
+    "coverage_pct": 59.9,
+    "medical_t": 107,
+    "medical_needed_t": 108,
+    "greedy_medical_t": 107,
+    "score": 2719,
+    "greedy_score": 2718,
+    "score_gain_pct": 0.0,
+    "gap_pct": 0.5,
+    "status": "feasible",
+    "sorties": 19,
+    "greedy_sorties": 19,
+    "day1_t": 203,
+    "fuel_per_t": 0.364,
+    "refuel_stops": 1,
+    "lost_vs_normal_t": -173
+   }
+  ],
+  "disruption_costs": {
+   "sum_of_single_losses_t": 289,
+   "all_together_loss_t": 173
+  },
+  "safety_levels": [
+   {
+    "risk": "off",
+    "label": "Ignore weather risk",
+    "delivered_t": 498,
+    "medical_t": 88,
+    "risky_km": 16447,
+    "risky_sorties": 21,
+    "max_risk": 0.83,
+    "worst_label": "high"
+   },
+   {
+    "risk": "balanced",
+    "label": "Balanced",
+    "delivered_t": 429,
+    "medical_t": 78,
+    "risky_km": 132,
+    "risky_sorties": 4,
+    "max_risk": 0.62,
+    "worst_label": "moderate"
+   },
+   {
+    "risk": "cautious",
+    "label": "Cautious",
+    "delivered_t": 370,
+    "medical_t": 66,
+    "risky_km": 0,
+    "risky_sorties": 0,
+    "max_risk": 0.35,
+    "worst_label": "calm"
+   }
+  ],
+  "fields_closed": {
+   "balanced": [],
+   "cautious": [
+    "LGKC",
+    "LGST"
+   ]
+  },
+  "routing": {
+   "queries": 39,
+   "repeats": 20,
+   "identical_cost": 39,
+   "dijkstra_median_ms": 1.657,
+   "bellman_ford_median_ms": 30.688,
+   "speedup_median": 18.6,
+   "speedup_min": 7.1,
+   "speedup_max": 218.2
+  }
+ },
+ "live": {
+  "weather": "live forecast",
+  "weather_source": "Open-Meteo forecast, worst of the next 24 h",
+  "live": true,
+  "graph": {
+   "airfields": 12,
+   "relief_airfields": 5,
+   "waypoints": 544,
+   "vertices": 556,
+   "legs": 4071,
+   "airspaces": 30,
+   "aircraft": 4,
+   "demand_t": 523,
+   "horizon_h": 48
+  },
+  "scenarios": [
+   {
+    "scenario": "Normal day",
+    "events": [],
+    "cpsat_t": 483,
+    "greedy_t": 438,
+    "gain_t": 45,
+    "gain_pct": 10.3,
+    "needed_t": 523,
+    "coverage_pct": 92.4,
+    "medical_t": 88,
+    "medical_needed_t": 88,
+    "greedy_medical_t": 83,
+    "score": 3287,
+    "greedy_score": 3148,
+    "score_gain_pct": 4.4,
+    "gap_pct": 8.3,
+    "status": "feasible",
+    "sorties": 24,
+    "greedy_sorties": 23,
+    "day1_t": 274,
+    "fuel_per_t": 0.458,
+    "refuel_stops": 3,
+    "lost_vs_normal_t": 0
+   },
+   {
+    "scenario": "ATLAS-02 down",
+    "events": [
+     "atlas02_down"
+    ],
+    "cpsat_t": 391,
+    "greedy_t": 339,
+    "gain_t": 52,
+    "gain_pct": 15.3,
+    "needed_t": 523,
+    "coverage_pct": 74.8,
+    "medical_t": 88,
+    "medical_needed_t": 88,
+    "greedy_medical_t": 88,
+    "score": 2933,
+    "greedy_score": 2771,
+    "score_gain_pct": 5.8,
+    "gap_pct": 12.6,
+    "status": "feasible",
+    "sorties": 21,
+    "greedy_sorties": 19,
+    "day1_t": 229,
+    "fuel_per_t": 0.392,
+    "refuel_stops": 1,
+    "lost_vs_normal_t": -92
+   },
+   {
+    "scenario": "Medical surge",
+    "events": [
+     "crete_medical"
+    ],
+    "cpsat_t": 483,
+    "greedy_t": 376,
+    "gain_t": 107,
+    "gain_pct": 28.5,
+    "needed_t": 543,
+    "coverage_pct": 89.0,
+    "medical_t": 108,
+    "medical_needed_t": 108,
+    "greedy_medical_t": 108,
+    "score": 3391,
+    "greedy_score": 2981,
+    "score_gain_pct": 13.8,
+    "gap_pct": 13.7,
+    "status": "feasible",
+    "sorties": 24,
+    "greedy_sorties": 20,
+    "day1_t": 270,
+    "fuel_per_t": 0.458,
+    "refuel_stops": 3,
+    "lost_vs_normal_t": 0
+   },
+   {
+    "scenario": "Ionian storm",
+    "events": [
+     "ionian_storm"
+    ],
+    "cpsat_t": 433,
+    "greedy_t": 380,
+    "gain_t": 53,
+    "gain_pct": 13.9,
+    "needed_t": 523,
+    "coverage_pct": 82.8,
+    "medical_t": 82,
+    "medical_needed_t": 88,
+    "greedy_medical_t": 88,
+    "score": 3005,
+    "greedy_score": 2929,
+    "score_gain_pct": 2.6,
+    "gap_pct": 20.9,
+    "status": "feasible",
+    "sorties": 22,
+    "greedy_sorties": 20,
+    "day1_t": 270,
+    "fuel_per_t": 0.423,
+    "refuel_stops": 4,
+    "lost_vs_normal_t": -50
+   },
+   {
+    "scenario": "Italy airspace",
+    "events": [
+     "italy_airspace"
+    ],
+    "cpsat_t": 372,
+    "greedy_t": 380,
+    "gain_t": -8,
+    "gain_pct": -2.1,
+    "needed_t": 523,
+    "coverage_pct": 71.1,
+    "medical_t": 73,
+    "medical_needed_t": 88,
+    "greedy_medical_t": 88,
+    "score": 2830,
+    "greedy_score": 2929,
+    "score_gain_pct": -3.4,
+    "gap_pct": 38.0,
+    "status": "feasible",
+    "sorties": 21,
+    "greedy_sorties": 20,
+    "day1_t": 256,
+    "fuel_per_t": 0.477,
+    "refuel_stops": 4,
+    "lost_vs_normal_t": -111
+   },
+   {
+    "scenario": "Kalamata runway",
+    "events": [
+     "runway_kalamata"
+    ],
+    "cpsat_t": 434,
+    "greedy_t": 378,
+    "gain_t": 56,
+    "gain_pct": 14.8,
+    "needed_t": 523,
+    "coverage_pct": 83.0,
+    "medical_t": 77,
+    "medical_needed_t": 88,
+    "greedy_medical_t": 77,
+    "score": 3058,
+    "greedy_score": 2815,
+    "score_gain_pct": 8.6,
+    "gap_pct": 6.7,
+    "status": "feasible",
+    "sorties": 22,
+    "greedy_sorties": 20,
+    "day1_t": 279,
+    "fuel_per_t": 0.412,
+    "refuel_stops": 4,
+    "lost_vs_normal_t": -49
+   },
+   {
+    "scenario": "All 5 problems",
+    "events": [
+     "atlas02_down",
+     "crete_medical",
+     "ionian_storm",
+     "italy_airspace",
+     "runway_kalamata"
+    ],
+    "cpsat_t": 325,
+    "greedy_t": 306,
+    "gain_t": 19,
+    "gain_pct": 6.2,
+    "needed_t": 543,
+    "coverage_pct": 59.9,
+    "medical_t": 85,
+    "medical_needed_t": 108,
+    "greedy_medical_t": 62,
+    "score": 2557,
+    "greedy_score": 2437,
+    "score_gain_pct": 4.9,
+    "gap_pct": 8.2,
+    "status": "feasible",
+    "sorties": 20,
+    "greedy_sorties": 18,
+    "day1_t": 196,
+    "fuel_per_t": 0.359,
+    "refuel_stops": 1,
+    "lost_vs_normal_t": -158
+   }
+  ],
+  "disruption_costs": {
+   "sum_of_single_losses_t": 302,
+   "all_together_loss_t": 158
+  },
+  "safety_levels": [
+   {
+    "risk": "off",
+    "label": "Ignore weather risk",
+    "delivered_t": 483,
+    "medical_t": 88,
+    "risky_km": 540,
+    "risky_sorties": 16,
+    "max_risk": 1.0,
+    "worst_label": "high"
+   },
+   {
+    "risk": "balanced",
+    "label": "Balanced",
+    "delivered_t": 81,
+    "medical_t": 16,
+    "risky_km": 0,
+    "risky_sorties": 0,
+    "max_risk": 0.34,
+    "worst_label": "calm"
+   },
+   {
+    "risk": "cautious",
+    "label": "Cautious",
+    "delivered_t": 81,
+    "medical_t": 16,
+    "risky_km": 0,
+    "risky_sorties": 0,
+    "max_risk": 0.34,
+    "worst_label": "calm"
+   }
+  ],
+  "fields_closed": {
+   "balanced": [
+    "LGAV",
+    "LGIR",
+    "LGKL",
+    "LGST",
+    "LICZ"
+   ],
+   "cautious": [
+    "LFMI",
+    "LGAV",
+    "LGIR",
+    "LGKL",
+    "LGST",
+    "LICZ"
+   ]
+  }
+ },
+ "stability": {
+  "repeats": 5,
+  "seconds": 8.0,
+  "rows": [
+   {
+    "scenario": "Normal day",
+    "cpsat_t": {
+     "median": 493,
+     "min": 492,
+     "max": 498
+    },
+    "greedy_t": {
+     "median": 438,
+     "min": 438,
+     "max": 438
+    },
+    "gain_t": {
+     "median": 55,
+     "min": 54,
+     "max": 60
+    },
+    "medical_t": {
+     "median": 88,
+     "min": 88,
+     "max": 88
+    },
+    "medical_needed_t": 88,
+    "score_gain_pct": {
+     "median": 4.6,
+     "min": 4.5,
+     "max": 5.1
+    },
+    "gap_pct": {
+     "median": 8.4,
+     "min": 7.6,
+     "max": 8.5
+    },
+    "runs_better_score": 5,
+    "runs_more_tonnes": 5,
+    "reference": {
+     "seconds": 60.0,
+     "cpsat_t": 497,
+     "greedy_t": 438,
+     "medical_t": 88,
+     "gap_pct": 7.7,
+     "score_gain_pct": 5.1
+    }
+   },
+   {
+    "scenario": "ATLAS-02 down",
+    "cpsat_t": {
+     "median": 395,
+     "min": 388,
+     "max": 395
+    },
+    "greedy_t": {
+     "median": 316,
+     "min": 306,
+     "max": 329
+    },
+    "gain_t": {
+     "median": 78,
+     "min": 66,
+     "max": 89
+    },
+    "medical_t": {
+     "median": 88,
+     "min": 87,
+     "max": 88
+    },
+    "medical_needed_t": 88,
+    "score_gain_pct": {
+     "median": 15.7,
+     "min": 12.0,
+     "max": 16.1
+    },
+    "gap_pct": {
+     "median": 10.5,
+     "min": 8.7,
+     "max": 12.7
+    },
+    "runs_better_score": 5,
+    "runs_more_tonnes": 5,
+    "reference": {
+     "seconds": 60.0,
+     "cpsat_t": 391,
+     "greedy_t": 337,
+     "medical_t": 88,
+     "gap_pct": 9.2,
+     "score_gain_pct": 7.0
+    }
+   },
+   {
+    "scenario": "Medical surge",
+    "cpsat_t": {
+     "median": 493,
+     "min": 484,
+     "max": 498
+    },
+    "greedy_t": {
+     "median": 378,
+     "min": 357,
+     "max": 413
+    },
+    "gain_t": {
+     "median": 114,
+     "min": 71,
+     "max": 141
+    },
+    "medical_t": {
+     "median": 108,
+     "min": 107,
+     "max": 108
+    },
+    "medical_needed_t": 108,
+    "score_gain_pct": {
+     "median": 15.4,
+     "min": 9.1,
+     "max": 19.8
+    },
+    "gap_pct": {
+     "median": 12.0,
+     "min": 11.5,
+     "max": 13.8
+    },
+    "runs_better_score": 5,
+    "runs_more_tonnes": 5,
+    "reference": {
+     "seconds": 60.0,
+     "cpsat_t": 497,
+     "greedy_t": 374,
+     "medical_t": 108,
+     "gap_pct": 13.5,
+     "score_gain_pct": 13.8
+    }
+   },
+   {
+    "scenario": "Ionian storm",
+    "cpsat_t": {
+     "median": 429,
+     "min": 403,
+     "max": 436
+    },
+    "greedy_t": {
+     "median": 361,
+     "min": 341,
+     "max": 384
+    },
+    "gain_t": {
+     "median": 75,
+     "min": 19,
+     "max": 88
+    },
+    "medical_t": {
+     "median": 88,
+     "min": 88,
+     "max": 88
+    },
+    "medical_needed_t": 88,
+    "score_gain_pct": {
+     "median": 11.9,
+     "min": 2.7,
+     "max": 15.4
+    },
+    "gap_pct": {
+     "median": 10.4,
+     "min": 7.8,
+     "max": 17.1
+    },
+    "runs_better_score": 5,
+    "runs_more_tonnes": 5,
+    "reference": {
+     "seconds": 60.0,
+     "cpsat_t": 436,
+     "greedy_t": 369,
+     "medical_t": 88,
+     "gap_pct": 11.7,
+     "score_gain_pct": 9.6
+    }
+   },
+   {
+    "scenario": "Italy airspace",
+    "cpsat_t": {
+     "median": 429,
+     "min": 392,
+     "max": 436
+    },
+    "greedy_t": {
+     "median": 361,
+     "min": 341,
+     "max": 384
+    },
+    "gain_t": {
+     "median": 56,
+     "min": 19,
+     "max": 88
+    },
+    "medical_t": {
+     "median": 88,
+     "min": 88,
+     "max": 88
+    },
+    "medical_needed_t": 88,
+    "score_gain_pct": {
+     "median": 11.5,
+     "min": 2.9,
+     "max": 16.2
+    },
+    "gap_pct": {
+     "median": 10.8,
+     "min": 9.7,
+     "max": 24.3
+    },
+    "runs_better_score": 5,
+    "runs_more_tonnes": 5,
+    "reference": {
+     "seconds": 60.0,
+     "cpsat_t": 436,
+     "greedy_t": 369,
+     "medical_t": 88,
+     "gap_pct": 9.2,
+     "score_gain_pct": 10.3
+    }
+   },
+   {
+    "scenario": "Kalamata runway",
+    "cpsat_t": {
+     "median": 434,
+     "min": 401,
+     "max": 436
+    },
+    "greedy_t": {
+     "median": 376,
+     "min": 364,
+     "max": 399
+    },
+    "gain_t": {
+     "median": 37,
+     "min": 37,
+     "max": 58
+    },
+    "medical_t": {
+     "median": 87,
+     "min": 73,
+     "max": 88
+    },
+    "medical_needed_t": 88,
+    "score_gain_pct": {
+     "median": 6.7,
+     "min": 4.6,
+     "max": 9.0
+    },
+    "gap_pct": {
+     "median": 6.6,
+     "min": 0.0,
+     "max": 10.2
+    },
+    "runs_better_score": 5,
+    "runs_more_tonnes": 5,
+    "reference": {
+     "seconds": 60.0,
+     "cpsat_t": 434,
+     "greedy_t": 375,
+     "medical_t": 87,
+     "gap_pct": 0.0,
+     "score_gain_pct": 9.2
+    }
+   },
+   {
+    "scenario": "All 5 problems",
+    "cpsat_t": {
+     "median": 325,
+     "min": 318,
+     "max": 329
+    },
+    "greedy_t": {
+     "median": 306,
+     "min": 306,
+     "max": 325
+    },
+    "gain_t": {
+     "median": 19,
+     "min": 0,
+     "max": 19
+    },
+    "medical_t": {
+     "median": 107,
+     "min": 93,
+     "max": 108
+    },
+    "medical_needed_t": 108,
+    "score_gain_pct": {
+     "median": 4.3,
+     "min": 3.2,
+     "max": 6.5
+    },
+    "gap_pct": {
+     "median": 7.5,
+     "min": 0.5,
+     "max": 13.8
+    },
+    "runs_better_score": 5,
+    "runs_more_tonnes": 5,
+    "reference": {
+     "seconds": 60.0,
+     "cpsat_t": 325,
+     "greedy_t": 303,
+     "medical_t": 95,
+     "gap_pct": 0.2,
+     "score_gain_pct": 6.6
+    }
+   }
+  ]
+ }
+}
