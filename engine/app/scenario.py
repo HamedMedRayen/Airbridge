@@ -139,8 +139,10 @@ class World:
             out_max_risk=out["max_risk"], fast_out_hours=round(fast["hours"], 3), fast_out_max_risk=fast["max_risk"],
             fuel_t=round(flight_hours * t["fuel_burn_tph"], 1),
             duration_steps=int(-(-minutes // STEP_MIN)),
-            unload_from_steps=int(-(-(t["load_min"] + out["hours"] * 60) // STEP_MIN)),
-            unload_steps=int(-(-t["offload_min"] // STEP_MIN)),
+            # the parking slot covers the whole real stay: from the step the aircraft lands in to the step it leaves in
+            unload_from_steps=int((t["load_min"] + out["hours"] * 60) // STEP_MIN),
+            unload_steps=int(-(-(t["load_min"] + out["hours"] * 60 + t["offload_min"]) // STEP_MIN))
+            - int((t["load_min"] + out["hours"] * 60) // STEP_MIN),
             load_min=t["load_min"], offload_min=t["offload_min"],
             out_path=self.coords(out["path"]), back_path=self.coords(back_path),
         )
