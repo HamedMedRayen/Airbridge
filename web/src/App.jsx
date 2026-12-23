@@ -15,6 +15,7 @@ import GraphExplorer from "./components/GraphExplorer.jsx";
 import Iris from "./components/Iris.jsx";
 import HowToUse from "./components/HowToUse.jsx";
 import Methods from "./components/Methods.jsx";
+import Validation from "./components/Validation.jsx";
 import { IrisIcon } from "./components/icons.jsx";
 import useAdvisor from "./hooks/useAdvisor.js";
 
@@ -252,7 +253,8 @@ export default function App() {
             </View>
 
             <View id="lab" view={view}>
-              <ViewHead eyebrow="Lab" title="Check the method" intro="How the solver compares with a rule of thumb, and how routes are found." />
+              <ViewHead eyebrow="Lab" title="Check the method"
+                intro={<>The solver against a rule of thumb, the route finder, and the equations behind every number. The test against real weather has its own page: <a href="#validation">Validation</a>.</>} />
               <div className="grid-2">
                 <Card id="lab" title="Smart plan vs. manual rule of thumb"
                   intro="Compares the optimization solver against a simple manual rule that always dispatches the next free plane to the most urgent unmet need.">
@@ -267,6 +269,12 @@ export default function App() {
                 intro="The equations behind the weather score, the routes, the missions, the solver and each result figure, with the values used in this scenario.">
                 <Methods scenario={scenario} />
               </Card>
+            </View>
+
+            <View id="validation" view={view}>
+              <ViewHead eyebrow="Validation" title="Is the model right?"
+                intro="A year of real airport weather reports against the forecast the engine plans with, then checks of the routes, the solver and the assumed numbers. The map shows each airfield's result and the current plan's flights." />
+              <Validation scenario={scenario} map={map} plan={result.plan} />
             </View>
 
             <View id="advisors" view={view}>

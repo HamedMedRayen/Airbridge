@@ -11,6 +11,7 @@ import versus from "./fixtures/versus.json";
 import riskCost from "./fixtures/plans-risk-cost.json";
 import graph from "./fixtures/graph.json";
 import facts from "./fixtures/facts.json";
+import validation from "./fixtures/validation.json";
 
 vi.mock("../src/api.js", async (importOriginal) => {
   const real = await importOriginal();
@@ -21,6 +22,7 @@ vi.mock("../src/api.js", async (importOriginal) => {
       map: vi.fn(async () => map),
       analysts: vi.fn(async () => analysts),
       weather: vi.fn(async () => weather),
+      validation: vi.fn(async () => validation),
       plan: vi.fn(async () => plan),
       riskCost: vi.fn(async () => riskCost),
       versusRule: vi.fn(async () => versus),
@@ -204,7 +206,7 @@ describe("AirBridge dashboard", () => {
     expect(document.getElementById("view-overview").hidden).toBe(false);
     const nav = within(screen.getByRole("navigation", { name: "Sections" }));
     for (const [label, id] of [["Overview", "overview"], ["Mission", "mission"], ["Schedule", "schedule"], ["Impact", "impact"],
-      ["Lab", "lab"], ["Advisors", "advisors"], ["Graph", "graph"]]) {
+      ["Lab", "lab"], ["Validation", "validation"], ["Advisors", "advisors"], ["Graph", "graph"]]) {
       expect(nav.getByText(label).getAttribute("href")).toBe(`#${id}`);
       await go(id);
       expect(nav.getByText(label).getAttribute("aria-current")).toBe("page");
@@ -249,5 +251,23 @@ describe("AirBridge dashboard", () => {
     expect(document.querySelectorAll(".route-back").length).toBeGreaterThan(0); // returns via Chania are drawn
     const methods = document.getElementById("methods").textContent;
     for (const t of ["Weather score", "Dijkstra", "payload-range", "CP-SAT", "Priority score", "Manual rule"]) expect(methods, t).toContain(t);
+  });
+  it("validation: the weather score against a year of METARs, and the model checks", async () => {
+    await renderApp();
+    const box = document.getElementById("validation");
+    await waitFor(() => expect(box.textContent).toContain("Closed days with a real bad hour"));
+    for (const t of ["23%", "Kalamata", "Bad hours caught", "Not tested", "Sitia", "45 of 45", "Sensitivity", "Cruise speed −10 %", "Iowa Environmental Mesonet"])
+      expect(box.textContent, t).toContain(t);
+  });
+  it("validation: the checks of the check (decoder, hand-check days, lead time)", async () => {
+    await renderApp();
+    const box = document.getElementById("validation");
+    await waitFor(() => expect(box.textContent).toContain("Checking the check"));
+    for (const t of ["148,668", "Same bad / fine verdict", "2 days ahead (48–71 h)", "2026-04-02"]) expect(box.textContent, t).toContain(t);
+    const card = within(document.getElementById("validation-selfcheck"));
+    expect(card.getByText(/Sigonella, 2026-01-20/)).toBeTruthy();
+    fireEvent.click(card.getByLabelText("Closed, false alarm"));
+    expect(card.getByText(/Kalamata, 2025-12-25/)).toBeTruthy();
+    expect(box.querySelectorAll(".val-hours .metar").length).toBeGreaterThan(20);
   });
 });

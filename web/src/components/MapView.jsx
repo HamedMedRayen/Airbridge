@@ -192,7 +192,7 @@ export default function MapView({ map, scenario, plan, events, labRoute, weather
 
 // Each aircraft flies its drawn route out and back along the same line, forever, all at the same speed, with a fading
 // trail. (The real return leg can differ, e.g. via a refuelling stop; it isn't drawn, so the plane doesn't fly it.)
-function Flights({ routes, line }) {
+export function Flights({ routes, line, idPrefix = "fr", color }) {
   const ref = useRef(null);
   const [lens, setLens] = useState(null);
   useEffect(() => { // real path lengths, so every aircraft flies at the same speed
@@ -203,10 +203,10 @@ function Flights({ routes, line }) {
     <g ref={ref} className="flights" aria-hidden="true">
       {routes.map((r, i) => {
         const d = line([...r.coords, ...[...r.coords].reverse().slice(1)]);
-        const id = `fr-${r.tail}-${r.dest}`;
+        const id = `${idPrefix}-${r.tail}-${r.dest}`;
         const dur = `${px(lens?.[i] ?? 900)}s`, begin = `${-(i * 2.3)}s`;
         return (
-          <g key={id} style={{ "--c": TAIL_COLORS[r.tail] }}>
+          <g key={id} style={{ "--c": color || TAIL_COLORS[r.tail] }} className={r.dim ? "flight-dim" : undefined}>
             <path id={id} d={d} className="flight-route" />
             <path d={d} pathLength="1" className="flight-trail" strokeDasharray="0.06 2">
               <animate attributeName="stroke-dashoffset" from="0.06" to="-0.94" dur={dur} begin={begin} repeatCount="indefinite" />

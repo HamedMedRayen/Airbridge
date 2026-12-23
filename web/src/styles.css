@@ -651,3 +651,89 @@ button.with-icon { display: inline-flex; align-items: center; gap: .5rem; }
 .route-back { fill: none; stroke-width: 1.4; stroke-dasharray: 5 5; stroke-linecap: round; opacity: .75; }
 .route-back:hover { opacity: 1; }
 .legend .key-back { height: 0; width: 16px; border-radius: 0; background: none; border-top: 2px dashed var(--paper); }
+.val-kpis { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.validation code { font-size: .85em; }
+
+/* Validation charts. Forecast vs observed: categorical slots 1 and 2, checked with the dataviz validator on this
+   app's surfaces (dark #132331: all checks pass; light #f7f5f1: orange is 2.6:1, so lines carry direct labels and
+   a table view is offered). */
+.val-viz { --val-fc: #338ced; --val-ob: #e76624; display: grid; gap: .6rem; margin: 1rem 0 1.4rem; }
+[data-theme="light"] .val-viz { --val-fc: #257de0; --val-ob: #f47230; }
+.val-chart { position: relative; margin: 0; }
+.val-chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.val-field { cursor: pointer; outline: none; }
+.val-field.untested { cursor: default; }
+.val-field .hit { fill: transparent; }
+.val-field .closed { fill: rgba(51, 140, 237, .18); stroke: var(--val-fc); stroke-width: 2; }
+.val-field .confirmed { fill: var(--val-ob); stroke: var(--map-sea); stroke-width: 2; }
+.val-field.untested .closed { fill: none; stroke: var(--mist); stroke-dasharray: 3 3; }
+.val-field.on .closed, .val-field:focus-visible .closed { stroke-width: 3.5; stroke: var(--paper); }
+.val-label { fill: var(--haze); font-size: 12px; font-weight: 600; paint-order: stroke; stroke: var(--map-sea); stroke-width: 3px; }
+.val-sub { fill: var(--text-faint); font-size: 11px; paint-order: stroke; stroke: var(--map-sea); stroke-width: 3px; }
+.val-tip { top: auto; transform: translate(-50%, 12px); white-space: normal; z-index: 2; }
+.val-tip .dot, .val-legend .key-fc, .val-legend .key-ob { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: .35rem; vertical-align: -1px; }
+.dot.fc, .val-legend .key-fc { background: var(--val-fc); }
+.dot.ob, .val-legend .key-ob { background: var(--val-ob); }
+.val-legend .key-closed { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--val-fc); background: rgba(51, 140, 237, .18); }
+.val-legend .key-confirmed { width: 13px; height: 13px; border-radius: 50%; background: var(--val-ob); }
+.val-legend .key-untested { width: 13px; height: 13px; border-radius: 50%; border: 1.5px dashed var(--mist); background: none; }
+.val-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1.2rem; margin-top: .4rem; }
+.val-head label { display: inline-flex; gap: .5rem; align-items: center; font-size: .85rem; }
+.val-head .legend { margin: 0; }
+.val-chart .grid { stroke: var(--line); stroke-width: 1; opacity: .6; }
+.val-chart .axis { stroke: var(--mist); stroke-width: 1; }
+.val-chart .tick { fill: var(--text-faint); font-size: 11px; }
+.val-chart .hit { fill: transparent; }
+.val-chart .hover-band { fill: rgba(var(--paper-rgb), .06); }
+.val-chart .bar-fc { fill: var(--val-fc); }
+.val-chart .bar-ob { fill: var(--val-ob); }
+.val-chart .line-fc, .val-chart .line-ob { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.val-chart .line-fc { stroke: var(--val-fc); opacity: .9; }
+.val-chart .line-ob { stroke: var(--val-ob); }
+.val-chart .limit { stroke: var(--haze); stroke-width: 1; stroke-dasharray: 5 4; }
+.val-chart .limit-label, .val-chart .end-label { fill: var(--haze); font-size: 11px; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+.val-chart .crosshair { stroke: var(--haze); stroke-width: 1; opacity: .6; }
+.val-chart .pt-fc { fill: var(--val-fc); stroke: var(--surface); stroke-width: 2; }
+.val-chart .pt-ob { fill: var(--val-ob); stroke: var(--surface); stroke-width: 2; }
+.val-table { margin-top: .2rem; font-size: .85rem; }
+.val-table summary { cursor: pointer; color: var(--haze); }
+
+/* Lab: the validation stage reuses the Mission stage (map in the middle, glass panels on each side) */
+.val-stage { height: clamp(640px, calc(100dvh - var(--topbar-h) - 150px), 900px); margin: 1.1rem 0 1.2rem; flex: none; }
+.val-stage.stacked { height: auto; }
+.val-panel .panel-h { margin: .1rem 0 .3rem; font-size: .72rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; color: var(--taupe); }
+.val-panel .kpi-figure small { font-size: .9rem; }
+.val-panel > p { margin: .5rem 0; }
+.val-list { display: grid; gap: .3rem; margin: .6rem 0; }
+.val-row { display: grid; grid-template-columns: 1fr auto; gap: .25rem .6rem; align-items: center; width: 100%; text-align: left; padding: .45rem .6rem;
+  border-radius: 10px; border: 1px solid transparent; background: rgba(var(--night-rgb), .35); color: inherit; font: inherit; font-size: .84rem; cursor: pointer; }
+.val-row:hover { border-color: var(--line); }
+.val-row.on { border-color: var(--sand); background: rgba(var(--sand-rgb), .06); }
+.val-row .cov-num { font-variant-numeric: tabular-nums; color: var(--haze); font-size: .8rem; }
+.val-track { grid-column: 1 / -1; position: relative; height: 6px; border-radius: 3px; background: rgba(var(--paper-rgb), .06); }
+.val-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
+.val-fill.fc { background: var(--val-fc); }
+.val-fill.ob { background: var(--val-ob); box-shadow: 0 0 0 2px var(--surface); }
+.validation { --val-fc: #338ced; --val-ob: #e76624; }
+[data-theme="light"] .validation { --val-fc: #257de0; --val-ob: #f47230; }
+.val-route { fill: none; stroke: var(--cream); stroke-linecap: round; stroke-linejoin: round; opacity: .3; transition: opacity .3s; }
+.val-route.back { stroke-width: 1.2; stroke-dasharray: 5 5; }
+.val-route.dim { opacity: .12; }
+.val-map .flights { animation: none; }
+.val-map .flight-dim { opacity: .25; }
+.val-legend .key-flight { width: 16px; height: 3px; border-radius: 2px; background: var(--cream); }
+.val-steps { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.1rem 1.6rem; margin-top: .6rem; }
+.val-steps p { line-height: 1.55; }
+.val-steps p strong { display: inline; }
+.val-check-grid { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin: .6rem 0; }
+.validation .metar { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .74rem; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; color: var(--haze); }
+.validation .metar + .metar { margin-top: .2rem; }
+.val-hours { max-height: 560px; overflow: auto; margin-top: .4rem; border: 1px solid var(--line); border-radius: 12px; }
+.val-hours .lab-table { margin-top: 0; }
+.val-hours thead th { position: sticky; top: 0; background: var(--surface); z-index: 1; }
+.val-hours td:nth-child(2) { min-width: 260px; max-width: 420px; }
+.val-bad { font-weight: 700; }
+.val-bad.ob { box-shadow: inset 3px 0 0 var(--val-ob); }
+.val-bad.fc { box-shadow: inset 3px 0 0 var(--val-fc); }
+.segmented.val-seg { display: inline-grid; grid-template-columns: repeat(3, auto); width: max-content; max-width: 100%; }
+.segmented.val-seg label { padding: .45rem 1rem; }

@@ -11,6 +11,7 @@ export const VIEWS = [
   { id: "schedule", label: "Schedule" },
   { id: "impact", label: "Impact" },
   { id: "lab", label: "Lab" },
+  { id: "validation", label: "Validation" },
   { id: "advisors", label: "Advisors" },
   { id: "graph", label: "Graph" },
 ];
