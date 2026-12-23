@@ -6,7 +6,7 @@ from .scenario import World
 from .store import Store
 
 
-PLAN_VERSION = 2  # raise it when the model changes, so plans stored online by the old model are not reused
+PLAN_VERSION = 3  # raise it when the model changes, so plans stored online by the old model are not reused
 
 
 def digest(value):
@@ -98,14 +98,27 @@ class Service:
                                     for a in world.airfields})
 
     @staticmethod
-    def _flown(world, sorties, effective_now):
+    def _in_filter(world, s):
+        return ((not world.depart_country or world.airfields[s["base"]]["country"] == world.depart_country) and
+                (not world.arrive_country or world.airfields[s["dest"]]["country"] == world.arrive_country))
+
+    @classmethod
+    def _flown(cls, world, sorties, effective_now):
         """Sorties of the normal-day plan that had already started when the disruption hit: they are kept as flown.
         The country filters still apply to them: a flight from or to a country outside the filter is not part of
         this plan, whenever it took off."""
-        def in_filter(s):
-            return ((not world.depart_country or world.airfields[s["base"]]["country"] == world.depart_country) and
-                    (not world.arrive_country or world.airfields[s["dest"]]["country"] == world.arrive_country))
-        return [s for s in sorties if s["start_h"] < effective_now and in_filter(s)]
+        return [s for s in sorties if s["start_h"] < effective_now and cls._in_filter(world, s)]
+
+    @classmethod
+    def _start(cls, world, base, frozen, now):
+        """Where the solver starts when re-planning: the better of the dispatcher rule's plan and the rest of the
+        normal-day plan (its flights still possible after the disruption). Starting from the rule alone, a re-plan
+        with nothing to change lost about 95 t in the time limit; the normal-day plan's flights avoid that."""
+        greedy = dispatcher.solve(world, frozen, now)["sorties"]
+        rest = [s for s in base["sorties"] if s["start_h"] >= now and cls._in_filter(world, s)
+                and world.missions.get((s["tail"], s["dest"]), {}).get("feasible")]
+        score = lambda sorties: planner.metrics(world, sorties)["score"]
+        return frozen + rest if rest and score(frozen + rest) > score(greedy) else greedy
 
     def plan(self, events=(), now_hours=0.0, risk="off", depart_country="", arrive_country=""):
         world = self.world(events, risk, depart_country, arrive_country)  # validates the inputs before any solve
@@ -118,7 +131,7 @@ class Service:
         if saved:
             return dict(plan=saved, baseline=base)
         frozen = self._flown(world, base["sorties"], effective_now) if events else []
-        start = dispatcher.solve(world, frozen, effective_now)["sorties"]
+        start = self._start(world, base, frozen, effective_now)
         result = planner.solve(world, config.SOLVER_SECONDS, frozen=frozen, now_hours=effective_now, hint=start)
         return dict(plan=self._save(self._package(world, result, effective_now), plan_id), baseline=base)
 

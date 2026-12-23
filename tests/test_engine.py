@@ -229,3 +229,16 @@ def test_validation_results_are_served_and_consistent():
     assert s["days_closed_confirmed"] <= s["days_closed"] <= s["airfield_days"]
     assert 0 <= s["hourly"]["pod"] <= 1 and 0 <= s["hourly"]["far"] <= 1
     assert v["routing"]["dijkstra_equals_bellman_ford"] == v["routing"]["pairs"]
+
+
+def test_replanning_starts_from_the_normal_day_plan_when_it_is_better(service):
+    """A demand surge leaves every planned flight possible: the solver must start from them, not from the rule."""
+    from app import dispatcher, planner as pl
+    base = service.baseline("off")
+    world = service.world(["crete_medical"], "off")
+    frozen = service._flown(world, base["sorties"], 6.0)
+    start = service._start(world, base, frozen, 6.0)
+    rest = [s for s in base["sorties"] if s["start_h"] >= 6.0]
+    assert start == frozen + rest
+    greedy = dispatcher.solve(world, frozen, 6.0)["sorties"]
+    assert pl.metrics(world, start)["score"] >= pl.metrics(world, greedy)["score"]
