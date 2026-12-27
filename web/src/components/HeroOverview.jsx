@@ -19,7 +19,7 @@ function Tile({ label, value, children, tip, index }) {
   );
 }
 
-export default function HeroOverview({ scenario, map, plan, baseline, rulePlan, status, busy, schedule, setSchedule, ruleReady, onStart }) {
+export default function HeroOverview({ scenario, map, plan, baseline, rulePlan, schedule, setSchedule, ruleReady, onStart }) {
   const needed = scenario ? scenario.needs.reduce((s, n) => s + n.tonnes, 0) : null;
   const relief = scenario ? new Set(scenario.needs.map((n) => n.airfield)).size : null;
   // The toggle picks whose numbers the tiles show. The manual rule is compared with the smart plan on the same scenario.
@@ -53,10 +53,6 @@ export default function HeroOverview({ scenario, map, plan, baseline, rulePlan, 
           <p className="hero-need">
             {needed === null ? "Connecting to the planning engine…" :
               <><strong>{fmt(needed)} t</strong> of medical supplies, water and shelter needed in the next 48 h, across {relief} damaged airfields.</>}
-          </p>
-          <p className="hero-live" aria-live="polite">
-            <span className={`live-dot ${busy === "plan" ? "busy" : ""}`} aria-hidden="true" />
-            {busy === "plan" ? "Updating the plan…" : plan ? <>{showRule ? "Manual rule" : "Live plan"}: {status} · {m.sorties} round-trip flights</> : "Building the first plan…"}
           </p>
           {showRule && (
             <p className="hero-need small">
