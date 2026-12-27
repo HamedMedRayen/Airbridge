@@ -7,7 +7,7 @@ const STEPS = [
   ["Pick a safety level", "Speed first, Balanced or Safety first. Safer means fewer flights through bad weather, but sometimes less aid arrives."],
   ["Choose what goes wrong", "A storm, a damaged runway, closed airspace, a broken aircraft… Use a quick preset or tick the problems one by one."],
   ["Click “Replan” and read the results", "See how much aid still arrives in 48 hours, and which airfields get everything or come up short."],
-  ["Ask IRIS to explain", "Open “Ask IRIS” (bottom right) and pick an advisor. They explain any result in plain words, in English or French."],
+  ["Ask IRIS to explain", "Open “Ask IRIS” in the navigation bar and pick an advisor. They explain any result in plain words, in English or French."],
 ];
 
 export default function HowToUse({ open, onClose }) {

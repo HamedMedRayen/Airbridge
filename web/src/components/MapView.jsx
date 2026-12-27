@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { geoMercator, geoPath, geoGraticule10 } from "d3-geo";
 import { TAIL_COLORS, CARGO_NAMES, cityName, fieldNames, riskLabel, fmt } from "../api.js";
 import usePrefersReducedMotion from "../hooks/usePrefersReducedMotion.js";
@@ -9,7 +10,7 @@ const PLANE = "M11 0 7.5 -1.2H2.5L-2 -8.5h-2.75l2 7.3h-4.25L-9 -4h-1.7l1 4-1 4H-
 const px = (len) => Math.max(7, len / 70); // seconds per loop for a route this many px long: same speed for every aircraft
 const FRAME = { type: "Feature", geometry: { type: "Polygon", coordinates: [[[3.5, 34.4], [3.5, 45], [28.5, 45], [28.5, 34.4], [3.5, 34.4]]] } };
 // label placement for crowded airfields: [dx, dy, anchor]
-const LABEL = { LGKC: [-1, 16, "end"], LGML: [1, -8, "start"], LGIR: [0, 1, "middle"], LGSA: [-1, 4, "end"], LGST: [1, 4, "start"],
+const LABEL = { LGKC: [-1, 10, "end"], LGML: [1, -8, "start"], LGIR: [0, 1, "middle"], LGSA: [-1, 10, "end"], LGST: [1, 4, "start"],
   LGAV: [1, -8, "start"], LGEL: [-1, -6, "end"], LGKL: [-1, 18, "end"] };
 
 function circle(lon, lat, km) {
@@ -21,14 +22,15 @@ function circle(lon, lat, km) {
   return { type: "Feature", geometry: { type: "Polygon", coordinates: [pts.reverse()] } };
 }
 
-// The mission map fills its container. `insets` (px) keep the area of operations clear of panels floating over the map,
-// while sea and land run on underneath them. Effects, like the hero's: routes draw themselves in after each replan,
-// every aircraft flies its route out and back with a trail, relief airfields still short of aid pulse, a radar sweep
-// turns over the relief area and a soft light follows the cursor. Reduced motion: all of it holds still.
-export default function MapView({ map, scenario, plan, events, labRoute, weather, insets = NO_INSETS }) {
+// Fit the route network to the visible map canvas.
+export default function MapView({ activeView, map, scenario, plan, events, labRoute, weather, insets = NO_INSETS }) {
   const [hover, setHover] = useState(null);
   const [showRisk, setShowRisk] = useState(true);
   const reduced = usePrefersReducedMotion();
+  const [controls, setControls] = useState(null);
+  const [zoom, setZoom] = useState(1);
+  const [offset, setOffset] = useState([0, 0]);
+  const drag = useRef(null);
   const box = useRef(null);
   const [size, setSize] = useState(DEFAULT_SIZE);
   useEffect(() => {
@@ -43,8 +45,11 @@ export default function MapView({ map, scenario, plan, events, labRoute, weather
   }, []);
   const { w: W, h: H } = size;
   const { top, right, bottom, left } = insets;
-  const projection = useMemo(() => geoMercator().fitExtent([[left + 16, top + 16], [W - right - 16, H - bottom - 16]], FRAME),
-    [W, H, top, right, bottom, left]);
+  const projection = useMemo(() => {
+    const p = geoMercator().fitExtent([[left + 16, top + 16], [W - right - 16, H - bottom - 16]], FRAME);
+    const [x,y] = p.translate();
+    return p.scale(p.scale()*zoom).translate([W/2+(x-W/2)*zoom+offset[0], H/2+(y-H/2)*zoom+offset[1]]);
+  }, [W, H, top, right, bottom, left, zoom, offset]);
   const path = useMemo(() => geoPath(projection), [projection]);
   const active = new Set(events);
   const closedCountry = scenario.events.find((e) => e.id === "italy_airspace" && active.has(e.id))?.target;
@@ -71,11 +76,26 @@ export default function MapView({ map, scenario, plan, events, labRoute, weather
 
   return (
     <figure className={`map ${reduced ? "still" : ""}`}>
-      <div className="map-canvas" ref={box} onPointerMove={(e) => {
-        const r = e.currentTarget.getBoundingClientRect();
-        e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`); e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
-      }}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Map of airfields and planned routes" preserveAspectRatio="xMidYMid slice">
+      <div className="map-canvas" ref={box} style={{touchAction: zoom > 1 ? "none" : "auto", cursor: zoom > 1 ? "grab" : "auto"}}
+        onPointerDown={e => {
+          if (zoom === 1 || e.target.closest("button")) return;
+          drag.current = [e.clientX-offset[0], e.clientY-offset[1]];
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onLostPointerCapture={() => { drag.current = null; }}
+        onPointerMove={e => {
+          if (!drag.current) return;
+          const clamp = (v, size) => Math.max(-size, Math.min(size, v));
+          setOffset([clamp(e.clientX-drag.current[0], W*(zoom-1)/2), clamp(e.clientY-drag.current[1], H*(zoom-1)/2)]);
+        }}>
+        <div className="map-tools">
+          <button aria-label="Toggle fullscreen" onClick={() => document.fullscreenElement ? document.exitFullscreen() : box.current.closest("figure").requestFullscreen?.()}>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3H8M12 3H17V8M17 12V17H12M8 17H3V12" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg>
+          </button>
+          <button aria-label="Zoom in" disabled={zoom >= 4} onClick={() => setZoom(zoom + .5)}>+</button>
+          <button aria-label="Zoom out" disabled={zoom === 1} onClick={() => { setZoom(zoom - .5); setOffset([0,0]); }}>−</button>
+        </div>
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Map of airfields and planned routes" preserveAspectRatio="xMidYMid slice">
         <defs>
           <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <rect width="8" height="8" className="hatch-bg" /><line x1="0" y1="0" x2="0" y2="8" className="hatch-line" />
@@ -112,7 +132,7 @@ export default function MapView({ map, scenario, plan, events, labRoute, weather
             {Object.values(routes).map((r, i) => (
               <path key={`${r.tail}-${r.dest}`} d={line(r.coords)} className="route" pathLength="1"
                 style={{ animationDelay: `${i * 90}ms` }}
-                stroke={TAIL_COLORS[r.tail]} strokeWidth={1.5 + Math.sqrt(r.tonnes) / 3}
+                stroke={TAIL_COLORS[r.tail]} strokeWidth={1.6 + Math.sqrt(r.tonnes) / 8}
                 onMouseEnter={() => setHover({ kind: "route", ...r })} onMouseLeave={() => setHover(null)} />
             ))}
             {/* return legs through a refuelling stop (Sigonella, Malta, Athens, Chania), dashed */}
@@ -121,12 +141,11 @@ export default function MapView({ map, scenario, plan, events, labRoute, weather
                 onMouseEnter={() => setHover({ kind: "route", ...r })} onMouseLeave={() => setHover(null)} />
             ))}
           </g>
-          {!reduced && <Flights key={`f-${plan?.id}-${W}x${H}`} routes={Object.values(routes)} line={line} />}
           {labRoute && <path d={line(labRoute)} className="lab-route" />}
           {fields.map((a) => {
             const [x, y] = projection([a.lon, a.lat]);
             const isRelief = a.role === "relief";
-            const r = isRelief ? 5 + Math.sqrt(needs[a.id] || 0) / 1.6 : 5;
+            const r = isRelief ? (W < 500 ? 3 : 5) + Math.sqrt(needs[a.id] || 0) / (W < 500 ? 4 : 2.6) : 5;
             return (
               <g key={a.id} transform={`translate(${x} ${y})`} className={`field ${a.role}`}
                 onMouseEnter={() => setHover({ kind: "field", a, need: needs[a.id], got: got[a.id] || 0 })}
@@ -134,7 +153,7 @@ export default function MapView({ map, scenario, plan, events, labRoute, weather
                 <circle r={r + 8} className="hit" />
                 {isRelief ? (
                   <>
-                    {!reduced && <circle r={r} className={`pulse ${(got[a.id] || 0) < (needs[a.id] || 0) ? "short" : "met"}`} />}
+                    <circle r={r + 3} className={`pulse ${(got[a.id] || 0) < (needs[a.id] || 0) ? "short" : "met"}`} />
                     <circle r={r} className="need" />
                     <circle r={r * Math.sqrt(Math.min(1, (got[a.id] || 0) / (needs[a.id] || 1)))} className="met" />
                   </>
@@ -146,11 +165,9 @@ export default function MapView({ map, scenario, plan, events, labRoute, weather
               </g>
             );
           })}
+          <Playback plan={plan} projection={projection} controls={controls} active={activeView} />
         </g>
       </svg>
-      {(() => { const [cx, cy] = projection([23.6, 36.6]); // the relief area: south Peloponnese to Crete
-        return <div className="map-sweep" aria-hidden="true" style={{ "--cx": `${(100 * cx) / W}%`, "--cy": `${(100 * cy) / H}%` }} />; })()}
-      <div className="map-light" aria-hidden="true" />
       {hover && (
         <div className="tooltip" role="status" style={{ left: left + 16, top: top + 16 }}>
           {hover.kind === "field" ? (
@@ -177,7 +194,7 @@ export default function MapView({ map, scenario, plan, events, labRoute, weather
         </div>
       )}
       </div>
-      <figcaption className="legend">
+      <figcaption><div className="legend">
         {Object.entries(TAIL_COLORS).map(([t, c]) => <span key={t}><i style={{ background: c }} />{t}</span>)}
         <span><i className="key-need" />Aid needed (filled = delivered)</span>
         <span><i className="key-depot" />Supply / fuel base</span>
@@ -185,13 +202,69 @@ export default function MapView({ map, scenario, plan, events, labRoute, weather
         <span><i className="key-hazard" />Blocked area</span>
         <span><i className="key-risk" />Rough weather (calm to severe)</span>
         <label className="risk-toggle"><input type="checkbox" checked={showRisk} onChange={(e) => setShowRisk(e.target.checked)} /> Show weather overlay</label>
-      </figcaption>
+      </div><div className="transport" ref={setControls} /></figcaption>
     </figure>
   );
 }
 
-// Each aircraft flies its drawn route out and back along the same line, forever, all at the same speed, with a fading
-// trail. (The real return leg can differ, e.g. via a refuelling stop; it isn't drawn, so the plane doesn't fly it.)
+// Interpolate positions along each scheduled leg. End time includes turnaround.
+function Playback({plan, projection, controls, active}) {
+  const [hour, setHour] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState(1);
+  useEffect(() => {
+    if (!active || hour >= 48) setPlaying(false);
+  }, [active, hour >= 48]);
+  useEffect(() => {
+    if (!playing || !active) return;
+    let last = performance.now();
+    const timer = setInterval(() => {
+      const now = performance.now(), delta = (now-last)*speed/2000;
+      last = now;
+      setHour(h => Math.min(48, h + delta));
+    }, 40);
+    return () => clearInterval(timer);
+  }, [playing, active, speed]);
+  const minutes = Math.floor(hour*60);
+  const two = n => String(n).padStart(2, "0");
+  const time = hour === 48 ? "48 h · End" : "Day " + (1+Math.floor(hour/24)) + ", " + two(Math.floor(hour)%24) + ":" + two(minutes%60);
+  return <>
+    <g pointerEvents="none">
+      {plan.sorties.map(s => {
+        const back = hour >= s.leave_h;
+        const start = back ? s.leave_h : s.takeoff_h;
+        const end = back ? s.end_h : s.arrive_h;
+        if (!(hour >= start && hour < end)) return null;
+        const route = back ? (s.back_path?.length ? s.back_path : [...s.out_path].reverse()) : s.out_path;
+        const points = route.map(projection);
+        const lengths = points.slice(1).map(([x,y],i) => Math.hypot(x-points[i][0],y-points[i][1]));
+        let d = lengths.reduce((a,b) => a+b,0)*(hour-start)/(end-start);
+        for (const [i,len] of lengths.entries()) {
+          if (!len || d > len) { d -= len; continue; }
+          const [x,y] = points[i], dx = points[i+1][0]-x, dy = points[i+1][1]-y;
+          return <path className="scheduled-plane" key={s.id} d={PLANE} fill="white" stroke={TAIL_COLORS[s.tail]} strokeWidth=".8"
+            transform={`translate(${x+dx*d/len} ${y+dy*d/len}) rotate(${Math.atan2(dy,dx)*180/Math.PI})`} />;
+        }
+        return null;
+      })}
+    </g>
+    {controls && createPortal(<>
+      <button aria-label={playing ? "Pause flights" : "Play flights"} onClick={() => {
+        if (hour >= 48) setHour(0);
+        setPlaying(!playing);
+      }}>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d={playing ? "M3 2h4v12H3zM9 2h4v12H9z" : "M4 2l10 6-10 6z"}/></svg>
+      </button>
+      <select aria-label="Playback speed" value={speed} onChange={e => setSpeed(Number(e.target.value))}>
+        {[.5,1,2,4].map(n => <option value={n} key={n}>{n}×</option>)}
+      </select>
+      <span>{time}</span>
+      <input aria-label="Flight time" aria-valuetext={time} type="range" min="0" max="48" step="0.01" value={hour} onChange={e => setHour(Number(e.target.value))}/>
+      <small>Estimated positions</small>
+    </>, controls)}
+  </>;
+}
+
 export function Flights({ routes, line, idPrefix = "fr", color }) {
   const ref = useRef(null);
   const [lens, setLens] = useState(null);

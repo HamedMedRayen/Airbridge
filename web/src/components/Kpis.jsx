@@ -37,14 +37,24 @@ export default function Kpis({ plan, baseline, scenario, riskCost }) {
   return (
     <div className="kpis">
       <div className="kpi-main">
-        <p className="kpi-label">Aid delivered in 48 hours</p>
-        <p className="kpi-figure"><Roll value={`${fmt(m.coverage_pct, 0)}%`} /><small> ({fmt(m.delivered_t)} / {fmt(m.needed_t)} t)</small></p>
+        <p className="kpi-label">Mission performance</p>
+        <p className="kpi-figure"><Roll value={`${fmt(m.coverage_pct, 0)}%`} /><small>{fmt(m.delivered_t)} / {fmt(m.needed_t)} t</small></p>
+        <div className="delivery-track" title="Aid delivered in 48 hours"><div style={{width: m.coverage_pct + "%"}} /></div>
         {!isBase && <Delta now={m.delivered_t} base={b.delivered_t} />}
       </div>
       <dl className="kpi-grid">
         <div><dt>Medical aid</dt><dd><Roll value={`${fmt(m.medical_t)} / ${fmt(m.medical_needed_t)} t`} delay={60} /></dd>{!isBase && <Delta now={m.medical_t} base={b.medical_t} />}</div>
         <div><dt>Delivered on Day 1</dt><dd><Roll value={`${fmt(m.delivered_day1_t)} t`} delay={120} /></dd>{!isBase && <Delta now={m.delivered_day1_t} base={b.delivered_day1_t} />}</div>
         <div><dt>Round-trip flights <InfoTip term="sortie" label="a round-trip flight (sortie)" /></dt><dd><Roll value={String(m.sorties)} delay={180} /></dd>{!isBase && <Delta now={m.sorties} base={b.sorties} unit="" />}</div>
+        <div><dt>Fuel per tonne</dt><dd><Roll value={`${fmt(m.fuel_t / Math.max(m.delivered_t, 1), 2)} t`} delay={300} /></dd>
+          {!isBase && <Delta now={m.fuel_t / Math.max(m.delivered_t, 1)} base={b.fuel_t / Math.max(b.delivered_t, 1)} digits={2} invert />}</div>
+      </dl>
+      <details className="exposure">
+        <summary>
+          <strong className={m.max_risk >= 0.7 ? "warning" : ""}>{riskLabel(m.max_risk)} · Weather exposure</strong>
+          <span>{fmt(m.risky_km)} km in rough weather across {m.risky_sorties} of {m.sorties} flights</span>
+        </summary>
+        <dl className="kpi-grid">
         <div><dt>Flown in rough weather <InfoTip term="rough" label="flown in rough weather" /></dt><dd><Roll value={`${fmt(m.risky_km)} km`} delay={240} /></dd>
           {!isBase ? <Delta now={m.risky_km} base={b.risky_km} unit="km" invert />
             : <span className="delta same">{m.risky_km === 0 ? "no leg with weather score 0.40 or more" : `on ${m.risky_sorties} of ${m.sorties} flights`}</span>}
@@ -52,9 +62,8 @@ export default function Kpis({ plan, baseline, scenario, riskCost }) {
         <div><dt>Worst weather <InfoTip term="worst" label="worst weather" /></dt><dd><Roll value={riskLabel(m.max_risk)} delay={270} /></dd>
           <span className="delta same">score {m.max_risk.toFixed(2)} of 1.00{worstWhere(plan, names)}</span>
           <ByLevel rows={riskCost} field="max_risk" digits={2} active={plan.risk} /></div>
-        <div><dt>Fuel per tonne</dt><dd><Roll value={`${fmt(m.fuel_t / Math.max(m.delivered_t, 1), 2)} t`} delay={300} /></dd>
-          {!isBase && <Delta now={m.fuel_t / Math.max(m.delivered_t, 1)} base={b.fuel_t / Math.max(b.delivered_t, 1)} digits={2} invert />}</div>
-      </dl>
+        </dl>
+      </details>
       <div className="coverage">
         <p className="kpi-label">Aid delivered by airfield</p>
         {Object.entries(byField).map(([id, rows]) => {

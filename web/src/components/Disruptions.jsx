@@ -28,7 +28,7 @@ export default function Disruptions({
 
   return (
     <div className="disruptions">
-      <h3>Flight safety level</h3>
+      <h3>Scenario</h3>
       <div className="segmented" role="radiogroup" aria-label="Flight safety level">
         {scenario.risk_modes.map((m) => (
           <label key={m.id} className={risk === m.id ? "on" : ""}>
@@ -39,7 +39,6 @@ export default function Disruptions({
       </div>
       <p className="muted small risk-help">{RISK_TEXT[risk]}</p>
 
-      <h3>Route country filter</h3>
       <div className="country-filter">
         <label>
           <span>Departure country</span>
@@ -57,29 +56,26 @@ export default function Disruptions({
         </label>
       </div>
 
-      <h3>What goes wrong?</h3>
-      <p className="muted small">Pick a quick preset or toggle individual problems below.</p>
-      <div className="presets" role="group" aria-label="Quick scenarios">
-        {presets.map((p) => (
-          <button key={p.label} type="button" className={`preset ${sameSet(selected, p.ids) ? "on" : ""}`}
-            onClick={() => setSelected(p.ids)}>
-            {p.label}
-          </button>
-        ))}
-      </div>
+      <h3>Disruptions</h3>
+      <select className="scenario-select" aria-label="Quick scenarios"
+        value={presets.findIndex(p => sameSet(selected, p.ids))}
+        onChange={e => setSelected(presets[e.target.value].ids)}>
+        <option value="-1" disabled>Custom selection</option>
+        {presets.map((p, i) => <option key={p.label} value={i}>{p.label}</option>)}
+      </select>
       <ul>
         {scenario.events.map((e) => (
           <li key={e.id}>
             <label className={`event ${selected.includes(e.id) ? "on" : ""}`}>
               <input type="checkbox" checked={selected.includes(e.id)} onChange={() => toggle(e.id)} />
               <span className="event-icon" aria-hidden="true">{ICONS[e.type]}</span>
-              <span><strong>{e.title}</strong><small>{e.detail}</small></span>
+              <span><strong>{e.title}</strong><small title={e.detail}>{e.detail}</small></span>
             </label>
           </li>
         ))}
       </ul>
       <label className={`slider ${selected.length ? "" : "off"}`}>
-        <span>When does it start? <strong>{selected.length ? clockLong(nowHours) : "no problem selected"}</strong></span>
+        <span>Start time <strong>{selected.length ? clockLong(nowHours) : "no problem selected"}</strong></span>
         <input type="range" min="0" max="36" step="1" value={nowHours} disabled={!selected.length}
           onChange={(e) => setNowHours(Number(e.target.value))} />
         <small className="muted">
@@ -90,7 +86,7 @@ export default function Disruptions({
       </label>
       <div className="actions">
         <button type="button" className={`primary ${dirty && !busy ? "dirty" : ""}`} onClick={onReplan} disabled={busy}>
-          {busy === "plan" ? "Updating plan…" : dirty ? "Apply & update plan" : (selected.length || departCountry || arriveCountry) ? "Replan with filters" : "Plan normal day"}
+          {busy === "plan" ? "Updating plan…" : dirty ? "Apply & update plan" : "Run plan"}
         </button>
       </div>
       {dirty && !busy && <p className="small notice">Choices changed — click “Apply &amp; update plan”.</p>}

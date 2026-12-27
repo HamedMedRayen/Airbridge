@@ -3,7 +3,7 @@ import Analysts from "./Analysts.jsx";
 import useFocusTrap from "../hooks/useFocusTrap.js";
 import { CloseIcon, IrisIcon } from "./icons.jsx";
 
-// IRIS — Intelligent Relief Insight System. Floating launcher + frosted panel hosting the three advisors.
+// IRIS — Intelligent Relief Insight System. Header launcher + frosted panel hosting the three advisors.
 // The panel stays mounted when closed (inert), so the conversation is kept.
 export default function Iris({ open, setOpen, analysts, advisor, ready }) {
   const panel = useRef(null);
@@ -17,10 +17,6 @@ export default function Iris({ open, setOpen, analysts, advisor, ready }) {
 
   return (
     <>
-      <button type="button" className={`iris-launcher ${open ? "hidden" : ""}`} onClick={() => setOpen(true)}
-        aria-haspopup="dialog" aria-expanded={open} aria-controls="iris-panel" tabIndex={open ? -1 : 0}>
-        <IrisIcon width={22} height={22} /><span>Ask IRIS</span>
-      </button>
       <div ref={panel} id="iris-panel" className={`iris-panel ${open ? "open" : ""}`} role="dialog" aria-modal="true"
         aria-labelledby="iris-title" aria-hidden={!open}>
         <div className="iris-head">

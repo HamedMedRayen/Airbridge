@@ -41,7 +41,7 @@ function ViewHead({ eyebrow, title, intro, children }) {
 
 // When the stage is wide enough, planner, map and results sit side by side (the map in its own column, never under
 // a panel); otherwise the map goes on top and the panels stack under it. Measured on the stage itself, so a docked IRIS panel counts too.
-const FLOAT_MIN = 1250; // below this the middle map column would be too narrow
+const FLOAT_MIN = 1160; // below this the middle map column would be too narrow
 function useStageWidth() {
   const [el, setEl] = useState(null);
   const [width, setWidth] = useState(1400);
@@ -53,7 +53,7 @@ function useStageWidth() {
   }, [el]);
   return [setEl, width];
 }
-const PANEL_INSETS = { top: 20, left: 20, right: 20, bottom: 76 }; // the legend bar sits along the bottom
+const PANEL_INSETS = { top: 20, left: 20, right: 20, bottom: 12 };
 const STACKED_INSETS = { top: 8, left: 8, right: 8, bottom: 8 };
 
 function statusText(applied) {
@@ -178,11 +178,10 @@ export default function App() {
           <main id="mission-main" className="mission" aria-labelledby="mission-title">
             <div className="mission-bar">
               <div>
-                <p className="eyebrow">Mission</p>
                 <h2 id="mission-title">Mission planner</h2>
               </div>
               <p className="muted mission-intro">
-                {scenario ? "Test how storms, damaged runways, or closed airspace affect relief deliveries across southern Greece." : "Connecting to the planning engine…"}
+                {scenario ? "Southern Greece / 48 h" : "Connecting to the planning engine…"}
               </p>
               <div className="mission-meta">
                 {result && <p className="status"><span className={`live-dot ${busy === "plan" ? "busy" : ""}`} aria-hidden="true" />{status}</p>}
@@ -202,7 +201,7 @@ export default function App() {
             {ready && (
               <div ref={stageRef} className={`mission-stage ${floating ? "floating" : "stacked"}`}>
                 <section id="map" className="stage-map" aria-label="Map of airfields and routes">
-                  <MapView map={map} scenario={scenario} plan={result.plan} events={result.plan.events} labRoute={labRoute} weather={weather}
+                  <MapView activeView={view === "mission"} key={result.plan.id} map={map} scenario={scenario} plan={result.plan} events={result.plan.events} labRoute={labRoute} weather={weather}
                     insets={floating ? PANEL_INSETS : STACKED_INSETS} />
                 </section>
                 <section id="planner" className="glass-panel panel-left" aria-label="Mission planner controls">
@@ -281,7 +280,7 @@ export default function App() {
 
             <View id="advisors" view={view}>
               <Card id="advisors" eyebrow="IRIS · Intelligent Relief Insight System" title="Ask an AI advisor"
-                intro="Three advisors explain the current plan in plain language. Every number they quote comes directly from the computed plan. The same conversation is in the “Ask IRIS” bubble."
+                intro="Three advisors explain the current plan in plain language. Every number they quote comes directly from the computed plan. The same conversation is in the “Ask IRIS” panel."
                 head={<button type="button" className="primary with-icon" onClick={() => setIrisOpen(true)}><IrisIcon width={18} height={18} />Open in IRIS</button>}>
                 <Analysts analysts={analysts} advisor={advisor} />
               </Card>

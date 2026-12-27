@@ -72,12 +72,12 @@ describe("AirBridge dashboard", () => {
     await renderApp();
     await go("mission");
     const planner = within(document.getElementById("planner"));
-    for (const t of ["Flight safety level", "Speed first", "Balanced", "Safety first", "Route country filter", "Departure country",
-      "Arrival country", "What goes wrong?", "Normal day", "Runway hit", "Storm + airspace", "All problems"]) planner.getByText(t);
+    for (const t of ["Scenario", "Speed first", "Balanced", "Safety first", "Departure country",
+      "Arrival country", "Disruptions", "Normal day", "Runway hit", "Storm + airspace", "All problems"]) planner.getByText(t);
     expect(planner.getAllByRole("checkbox")).toHaveLength(scenario.events.length);
     expect(scenario.events.length).toBe(5);
     planner.getByRole("slider");
-    planner.getByText("Plan normal day");
+    planner.getByText("Run plan");
     expect(planner.queryByText(/Compare cost/)).toBeNull(); // comparing lives on the Impact page now
     screen.getByText("System info");
     expect(document.querySelector(".actions + p")).toBeNull(); // the stray "0" under the buttons is gone
@@ -97,7 +97,7 @@ describe("AirBridge dashboard", () => {
     await renderApp();
     const m = plan.plan.metrics;
     const results = document.getElementById("results").textContent;
-    for (const t of ["94%", "(492 / 523 t)", "88 / 88 t", "264 t", "Round-trip flights", "25", "16,575 km", "High risk", "0.46 t",
+    for (const t of ["94%", "492 / 523 t", "88 / 88 t", "264 t", "Round-trip flights", "25", "16,575 km", "High risk", "0.46 t",
       "Aid delivered by airfield", "Heraklion", "Sitia", "Plan quality", "within 8.4% of theoretical best"]) expect(results, t).toContain(t);
     expect(m.coverage_pct).toBeCloseTo(94.1);
     const tiles = [...document.querySelectorAll(".hero-tile")].map((t) => t.textContent);
@@ -164,7 +164,7 @@ describe("AirBridge dashboard", () => {
     await adv.findByText("Le CASA-01 vole vers les pistes courtes.");
   });
 
-  it("IRIS bubble: opens, shows the intro, closes with Esc, keeps the conversation", async () => {
+  it("IRIS header button: opens, shows the intro, closes with Esc, keeps the conversation", async () => {
     await renderApp();
     const launcher = screen.getByRole("button", { name: "Ask IRIS" });
     fireEvent.click(launcher);
@@ -207,8 +207,11 @@ describe("AirBridge dashboard", () => {
     const nav = within(screen.getByRole("navigation", { name: "Sections" }));
     for (const [label, id] of [["Overview", "overview"], ["Mission", "mission"], ["Schedule", "schedule"], ["Impact", "impact"],
       ["Lab", "lab"], ["Validation", "validation"], ["Advisors", "advisors"], ["Graph", "graph"]]) {
+      const secondary = ["lab","validation","advisors","graph"].includes(id);
+      if (secondary && !nav.queryByText(label)) fireEvent.click(nav.getByText("Analysis"));
       expect(nav.getByText(label).getAttribute("href")).toBe(`#${id}`);
       await go(id);
+      if (secondary) fireEvent.click(nav.getByText("Analysis"));
       expect(nav.getByText(label).getAttribute("aria-current")).toBe("page");
       expect([...document.querySelectorAll(".view")].filter((v) => !v.hidden).map((v) => v.id)).toEqual([`view-${id}`]);
     }
@@ -220,7 +223,10 @@ describe("AirBridge dashboard", () => {
     await waitFor(() => expect(document.getElementById("view-mission").hidden).toBe(false));
     const stage = document.querySelector(".mission-stage");
     for (const id of ["map", "planner", "results"]) expect(stage.querySelector(`#${id}`), id).not.toBeNull();
-    expect(stage.querySelectorAll(".flights .flight-plane").length).toBeGreaterThan(0);
+    const first = plan.plan.sorties[0];
+    const slider = within(stage).getByLabelText("Flight time");
+    fireEvent.change(slider, {target: {value: String((first.takeoff_h + first.arrive_h)/2)}});
+    expect(stage.querySelectorAll(".scheduled-plane").length).toBeGreaterThan(0);
     expect(stage.querySelectorAll(".field .pulse").length).toBeGreaterThan(0);
   });
   it("the hero toggle switches the tiles to the manual rule, compared with the smart plan", async () => {
@@ -240,7 +246,7 @@ describe("AirBridge dashboard", () => {
     const planner = within(document.getElementById("planner"));
     expect(planner.getByRole("slider").disabled).toBe(true);
     expect(document.getElementById("planner").textContent).toContain("Only used when a problem is selected");
-    fireEvent.click(planner.getByText("Runway hit"));
+    fireEvent.change(planner.getByLabelText("Quick scenarios"), { target: { value: "1" } });
     expect(planner.getByRole("slider").disabled).toBe(false);
   });
 

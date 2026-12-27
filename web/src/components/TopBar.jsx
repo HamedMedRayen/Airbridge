@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowUpIcon, HelpIcon, IrisIcon, MoonIcon, SunIcon } from "./icons.jsx";
+import { HelpIcon, IrisIcon, MoonIcon, SunIcon } from "./icons.jsx";
 import logoMark from "../assets/logo-mark.png";
 import logoWordmark from "../assets/logo-wordmark.png";
 
@@ -49,6 +49,13 @@ function useTheme() {
 
 export default function TopBar({ view, onHelp, onIris }) {
   const [theme, toggleTheme] = useTheme();
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => setExpanded(false), [view]);
+  const link = (v) => (
+    <a key={v.id} href={`#${v.id}`} className={view === v.id ? "on" : ""}
+      aria-current={view === v.id ? "page" : undefined} onClick={() => setExpanded(false)}>{v.label}</a>
+  );
+  const secondary = VIEWS.slice(4);
   const next = theme === "light" ? "dark" : "light";
   return (
     <header className="topbar ab-topbar">
@@ -56,17 +63,28 @@ export default function TopBar({ view, onHelp, onIris }) {
         <img src={logoMark} alt="" className="logo-mark" width="63" height="30" /><img src={logoWordmark} alt="AirBridge" className="logo-word" width="93" height="20" />
       </a>
       <nav className="nav-pills" aria-label="Sections">
-        {VIEWS.map((v) => (
-          <a key={v.id} href={`#${v.id}`} className={view === v.id ? "on" : ""} aria-current={view === v.id ? "page" : undefined}>{v.label}</a>
-        ))}
+        {VIEWS.slice(0, 4).map(link)}
+        <div className="analysis-nav" onBlur={e => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setExpanded(false);
+        }} onKeyDown={e => {
+          if (e.key === "Escape") {
+            setExpanded(false);
+            e.currentTarget.querySelector("button").focus();
+          }
+        }}>
+          <button type="button" className={secondary.some(v => v.id === view) ? "on" : ""}
+            aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+            Analysis <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
+          </button>
+          {expanded && <div className="analysis-links">{secondary.map(link)}</div>}
+        </div>
       </nav>
       <div className="topbar-actions">
-        <button type="button" className="howto-btn" onClick={onHelp}><HelpIcon width={18} height={18} /><span>How to use</span></button>
+        <button type="button" className="howto-btn" aria-label="How to use" title="How to use" onClick={onHelp}><HelpIcon width={18} height={18} /><span>How to use</span></button>
         <button type="button" className="icon-btn" onClick={toggleTheme} aria-label={`Switch to ${next} mode`} title={`Switch to ${next} mode`}>
           {theme === "light" ? <MoonIcon /> : <SunIcon />}
         </button>
-        <button type="button" className="icon-btn" onClick={onIris} aria-label="Ask IRIS, the plan explainer" title="Ask IRIS"><IrisIcon /></button>
-        <button type="button" className="icon-btn" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Back to top" title="Back to top"><ArrowUpIcon /></button>
+        <button type="button" className="ask" onClick={onIris} aria-label="Ask IRIS" aria-haspopup="dialog" aria-controls="iris-panel"><IrisIcon /><span>Ask IRIS</span></button>
       </div>
     </header>
   );
